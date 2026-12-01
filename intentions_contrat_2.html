@@ -909,10 +909,10 @@ const alerte =
 String(record["Commune_reseau_d_alerte"] || "").trim().toUpperCase();
 
 const suivi =
-  String(record["Suivi_visite_elaboration_contrat_"] || "").trim();
+ String(record["Suivi_visite_elaboration_contrat_"] || "").trim();
 
 const pcs =
-    String(record["Suivi_PCS"] || "").trim();
+ String(record["Suivi_PCS"] || "").trim();
 const nom = String(record["Nom"] || "").trim();
 const prenom = String(record["Prenom"] || "").trim();
 const epci = String(record["EPCI"] || "").trim();
@@ -1030,6 +1030,10 @@ function styleCommunesInteressees(feature) {
     String(
       communesInteressees[code] || ""
     ).trim().toUpperCase();
+
+if (interessee === "X") {
+    console.log("COMMUNE INTERESSEE TROUVEE :", code);
+}
 
   if (interessee === "X") {
 
