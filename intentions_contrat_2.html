@@ -203,9 +203,9 @@ Stlye de la boite de zoom par arrondissement
     background: #07b3e3;
 }
 
-/* -----------------communes intéressées-------------------------------------*/
+/* -----------------communes cibles-------------------------------------*/
 
-.pastilleInteressees {
+.pastillecibles {
 display: inline-block;
 width: 14px;
 height: 9px;
@@ -408,8 +408,8 @@ map.createPane("suiviVisiteContratPane"); map.getPane("suiviVisiteContratPane").
 map.createPane("suiviPCSPane");
 map.getPane("suiviPCSPane").style.zIndex = 475;
 
-map.createPane("communesInteresseesPane");
-map.getPane("communesInteresseesPane").style.zIndex = 400;
+map.createPane("CommunesCiblesPane");
+map.getPane("CommunesCiblesPane").style.zIndex = 400;
 map.createPane("arrondissementPane");
 map.getPane("arrondissementPane").style.zIndex = 500;
 
@@ -557,15 +557,15 @@ div.innerHTML = `
 
 
 <!-- =================================
- COMMUNES INTÉRESSÉES
+ COMMUNES CIBLES
  ================================= -->
 
  <label class="legendeCase">
  <input type="checkbox"
- id="chkCommunes_interessees"
+ id="chkCommunes_cibles"
  checked>
- <span class="pastille pastilleInteressees"></span> 
- Communes intéressées
+ <span class="pastille pastillecibles"></span> 
+ Communes cibles
  </label>
 
 
@@ -771,20 +771,20 @@ chkSuiviPCS.addEventListener("change", function() {
 });
 
 
-const chkCommunes_interessees =
-    div.querySelector("#chkCommunes_interessees");
+const chkCommunes_cibles =
+    div.querySelector("#chkCommunes_cibles");
 
-chkCommunes_interessees.addEventListener("change", function() {
+chkCommunes_cibles.addEventListener("change", function() {
 
-    if (coucheCommunesInteressees) {
+    if (coucheCommunesCibles) {
 
-        if (chkCommunes_interessees.checked) {
+        if (chkCommunes_cibles.checked) {
 
-            coucheCommunesInteressees.addTo(map);
+            coucheCommunesCibles.addTo(map);
 
         } else {
 
-            map.removeLayer(coucheCommunesInteressees);
+            map.removeLayer(coucheCommunesCibles);
 
         }
 
@@ -847,14 +847,14 @@ controleZoom.addTo(map);
  ========================================= */
 
 let contractualisationParCommune = {};
-let communesInteressees = {};
+let CommunesCibles = {};
 let communesReseauAlerte = {};
 let informationsCommunes = {};
 let suiviVisiteContrat = {};
 let suiviPCS = {};
 
 let coucheCommunes = null;
-let coucheCommunesInteressees = null;
+let coucheCommunesCibles = null;
 let coucheReseauAlerte = null;
 let coucheSuiviVisiteContrat = null;
 let coucheArrondissements = null;
@@ -893,7 +893,7 @@ grist.onRecords(function(records) {
  console.log("NOMBRE DE LIGNES GRIST :", records.length);
 
 contractualisationParCommune = {};
-communesInteressees =  {};
+CommunesCibles =  {};
 communesReseauAlerte =  {};
 suiviVisiteContrat={};
 suiviPCS = {};
@@ -903,7 +903,7 @@ informationsCommunes={};
 const code = String(record["Code_Commune"] || "").trim();
 const valeur = String(record["Contractualisation"] || "").trim();
 const interessee =
-  String(record["Communes_interessees"] || "").trim().toUpperCase();
+  String(record["Communes_cibles"] || "").trim().toUpperCase();
 
 const alerte =
 String(record["Commune_reseau_d_alerte"] || "").trim().toUpperCase();
@@ -930,7 +930,7 @@ alerte);
  if (code) {
 
 contractualisationParCommune[code] = valeur;
-communesInteressees[code]= interessee;
+CommunesCibles[code]= interessee;
 communesReseauAlerte[code]= alerte;
 suiviVisiteContrat[code]= suivi;
 suiviPCS[code] = pcs;
@@ -950,7 +950,7 @@ pcs : pcs
  console.log(
  "TABLEAU DES CONTRACTUALISATIONS :",
 contractualisationParCommune,
-communesInteressees,
+CommunesCibles,
 communesReseauAlerte
  );
 
@@ -959,8 +959,8 @@ if (coucheCommunes) {
 
 }
 
-if (coucheCommunesInteressees){
-coucheCommunesInteressees.setStyle(styleCommunesInteressees);
+if (coucheCommunesCibles){
+coucheCommunesCibles.setStyle(styleCommunesCibles);
 } 
 
 if (coucheReseauAlerte) {
@@ -1017,10 +1017,10 @@ function styleCommune(feature) {
 
 }
 /* =========================================
-STYLE DES COMMUNES INTERESSEES
+STYLE DES COMMUNES cibles
  ========================================= */
 
-function styleCommunesInteressees(feature) {
+function styleCommunesCibles(feature) {
 
   const code = String(
     feature.properties.INSEE_COMM || ""
@@ -1028,7 +1028,7 @@ function styleCommunesInteressees(feature) {
 
   const interessee =
     String(
-      communesInteressees[code] || ""
+      CommunesCibles[code] || ""
     ).trim().toUpperCase();
 
 
@@ -1550,12 +1550,12 @@ ${infos.pcs || "Non renseigné"}<br><br>
 }).addTo(map);
 
 
-/* CREATION DE LA COUCHE COMMUNES INTERESSEES */
-coucheCommunesInteressees = L.geoJSON(data, {
+/* CREATION DE LA COUCHE COMMUNES cibles */
+coucheCommunesCibles = L.geoJSON(data, {
 
-  style: styleCommunesInteressees,
+  style: styleCommunesCibles,
 
-  pane: "communesInteresseesPane",
+  pane: "CommunesCiblesPane",
 
   interactive: false
 
