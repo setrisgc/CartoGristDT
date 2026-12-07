@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html lang="fr"> 
+
+<head> 
+
+<meta charset="UTF-8"> 
+
+<title>Carte des logements livrés</title> 
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+
+
+html, body {
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+}
+
+#map {
+ width: 100%;
+ height: 100%;
+}
+
+.leaflet-container {
+background: #ffffff !important;
+} 
+
+</style>
+
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+/* =========================================
+ GEOJSON
+ ========================================= */
+
+const urlCommunes =
+"https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes.geojson";
+
+const urlArrondissements =
+"https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/arrondissement.geojson";
+
+const urlCommunesPoints =
+"https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes_points.geojson";
+
+
+/* =========================================
+ CARTE
+ ========================================= */
+
+const map = L.map("map", {
+ center: [49.1, -1.3],
+ zoom: 8
+});
+
+
+/* =========================================
+   PANES CARTOGRAPHIQUES
+   ========================================= */
+
+map.createPane("communesPane");
+map.getPane("communesPane").style.zIndex = 400;
+
+
+map.createPane("arrondissementPane");
+map.getPane("arrondissementPane").style.zIndex = 500;
+
+
+map.createPane("communesLabelsPane");
+map.getPane("communesLabelsPane").style.zIndex = 2500;
+
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<title>Carte des logements livrés</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+.leaflet-container {
+    background: #ffffff !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+/* =========================================
+   GEOJSON
+========================================= */
+
+const urlCommunes =
+"https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes.geojson";
+
+const urlArrondissements =
+"https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/arrondissement.geojson";
+
+const urlCommunesPoints =
+"https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes_points.geojson";
+
+
+/* =========================================
+   CARTE
+========================================= */
+
+const map = L.map("map", {
+    center: [49.1, -1.3],
+    zoom: 8
+});
+
+
+/* =========================================
+   PANES CARTOGRAPHIQUES
+========================================= */
+
+map.createPane("communesPane");
+map.getPane("communesPane").style.zIndex = 400;
+
+map.createPane("arrondissementPane");
+map.getPane("arrondissementPane").style.zIndex = 500;
+
+map.createPane("communesLabelsPane");
+map.getPane("communesLabelsPane").style.zIndex = 650;
+
+
+/* =========================================
+   COUCHE COMMUNES
+========================================= */
+
+let coucheCommunes = null;
+
+fetch(urlCommunes)
+.then(response => response.json())
+.then(data => {
+
+    coucheCommunes = L.geoJSON(data, {
+
+        pane: "communesPane",
+
+        style: {
+            fillColor: "#ffffff",
+            fillOpacity: 0,
+            color: "#959595",
+            weight: 0.5
+        }
+
+    }).addTo(map);
+
+});
+
+
+/* =========================================
+   COUCHE ARRONDISSEMENTS
+========================================= */
+
+let coucheArrondissements = null;
+
+fetch(urlArrondissements)
+.then(response => response.json())
+.then(data => {
+
+    coucheArrondissements = L.geoJSON(data, {
+
+        pane: "arrondissementPane",
+
+        style: {
+            color: "#141f72",
+            weight: 3,
+            fill: false
+        }
+
+    }).addTo(map);
+
+});
+
+
+/* =========================================
+   ETIQUETTES DES COMMUNES
+========================================= */
+
+let communesPoints = null;
+
+fetch(urlCommunesPoints)
+.then(response => response.json())
+.then(data => {
+
+    communesPoints = L.geoJSON(data, {
+
+        pane: "communesLabelsPane",
+
+        pointToLayer: function(feature, latlng) {
+
+            return L.circleMarker(latlng, {
+                radius: 0,
+                opacity: 0,
+                fillOpacity: 0
+            });
+
+        },
+
+        onEachFeature: function(feature, layer) {
+
+            const nom = feature.properties.NOM_COMM;
+
+            if (nom) {
+
+                layer.bindTooltip(nom, {
+                    permanent: true,
+                    direction: "center",
+                    className: "etiquetteCommune"
+                });
+
+            }
+
+        }
+
+    }).addTo(map);
+
+    gererEtiquettesCommunes();
+
+});
+
+
+/* =========================================
+   AFFICHAGE DES ETIQUETTES
+   A PARTIR DU ZOOM 10
+========================================= */
+
+function gererEtiquettesCommunes() {
+
+    if (!communesPoints) return;
+
+    communesPoints.eachLayer(function(layer) {
+
+        if (map.getZoom() >= 10) {
+            layer.openTooltip();
+        } else {
+            layer.closeTooltip();
+        }
+
+    });
+
+}
+
+map.on("zoomend", gererEtiquettesCommunes);
+
+</script>
+
+</body>
+</html>
