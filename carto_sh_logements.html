@@ -67,17 +67,116 @@ grist.ready({
 
 console.log("MON WIDGET CARTOGRIST EST DEMARRE");
 
+
 grist.onRecords(function(records) {
-    console.log("Nombre de lignes récupérées :", records.length);
 
-    if (records.length > 0) {
-        console.log("Noms des colonnes :", Object.keys(records[0]));
+    console.log("Nombre d'opérations reçues :", records.length);
 
-        console.log("INSEE :", records[0].INSEE);
-        console.log("Type :", records[0].Type_d_operation_CN_VEFA_AA_RENO_);
-        console.log("Nombre de logements :", records[0].Total_Plai_plus_pls);
+    // Convertir les valeurs en nombres
+    function convertirEnNombre(valeur) {
+        if (valeur === null || valeur === undefined || valeur === "") {
+            return 0;
+        }
+
+        const nombre = Number(
+            String(valeur).trim().replace(",", ".")
+        );
+
+        return Number.isFinite(nombre) ? nombre : 0;
     }
+
+    // Tableau qui accueillera les résultats par commune
+    const logementsParCommune = {};
+
+    // Compteurs de vérification
+    let nombreRENO = 0;
+    let nombreCN = 0;
+    let nombreExclues = 0;
+    let nombreInconnues = 0;
+
+    records.forEach(function(operation) {
+
+        // Code INSEE de la commune
+        const insee = String(operation.INSEE ?? "")
+            .trim()
+            .padStart(5, "0");
+
+        if (!insee) return;
+
+        // Type d'opération
+        const type = String(
+            operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
+        ).trim().toUpperCase();
+
+        // Création de la commune si nécessaire
+        if (!logementsParCommune[insee]) {
+            logementsParCommune[insee] = {
+                RENO: 0,
+                CN: 0,
+                operationsRENO: 0,
+                operationsCN: 0
+            };
+        }
+
+        // GROUPE RENO : AA et RENO
+        if (["AA", "RENO"].includes(type)) {
+
+            logementsParCommune[insee].RENO +=
+                convertirEnNombre(operation.Reno);
+
+            logementsParCommune[insee].operationsRENO++;
+            nombreRENO++;
+
+        }
+
+        // GROUPE CN : AA-CN, CN, CN-Friche et VEFA
+        else if (["AA-CN", "CN", "CN-FRICHE", "VEFA"].includes(type)) {
+
+            logementsParCommune[insee].CN +=
+                convertirEnNombre(operation.Total_Plai_plus_pls);
+
+            logementsParCommune[insee].operationsCN++;
+            nombreCN++;
+
+        }
+
+        // Types volontairement exclus
+        else if (["DEMOL", "DEMOL-CN", "ACQ", "AUTRE"].includes(type)) {
+
+            nombreExclues++;
+
+        }
+
+        // Autres valeurs à identifier éventuellement
+        else {
+            nombreInconnues++;
+        }
+
+    });
+
+    // Préparation du tableau de résultats
+    const bilan = Object.entries(logementsParCommune).map(
+        ([insee, valeurs]) => ({
+            INSEE: insee,
+            Logements_RENO: valeurs.RENO,
+            Logements_CN: valeurs.CN,
+            Total_logements: valeurs.RENO + valeurs.CN,
+            Operations_RENO: valeurs.operationsRENO,
+            Operations_CN: valeurs.operationsCN
+        })
+    );
+
+    console.log("----- BILAN DES OPERATIONS -----");
+    console.log("Opérations du groupe RENO :", nombreRENO);
+    console.log("Opérations du groupe CN :", nombreCN);
+    console.log("Opérations exclues :", nombreExclues);
+    console.log("Types non reconnus :", nombreInconnues);
+
+    console.log("Nombre de communes :", bilan.length);
+    console.table(bilan);
+
 });
+
 
 /* =========================================
    CARTE
