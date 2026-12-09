@@ -121,8 +121,11 @@ grist.onRecords(function(records) {
         // GROUPE RENO : AA et RENO
         if (["AA", "RENO"].includes(type)) {
 
-            logementsParCommune[insee].RENO +=
-                convertirEnNombre(operation.Reno);
+const logementsRENO = convertirEnNombre(operation.Reno);
+
+console.log("Contrôle RENO :", operation.INSEE, type, operation.Reno, "=>", logementsRENO);
+
+logementsParCommune[insee].RENO += logementsRENO;
 
             logementsParCommune[insee].operationsRENO++;
             nombreRENO++;
@@ -132,8 +135,11 @@ grist.onRecords(function(records) {
         // GROUPE CN : AA-CN, CN, CN-Friche et VEFA
         else if (["AA-CN", "CN", "CN-FRICHE", "VEFA"].includes(type)) {
 
-            logementsParCommune[insee].CN +=
-                convertirEnNombre(operation.Total_Plai_plus_pls);
+const logementsCN = convertirEnNombre(operation.Total_Plai_plus_pls);
+
+console.log("Contrôle CN :", operation.INSEE, type, operation.Total_Plai_plus_pls, "=>", logementsCN);
+
+logementsParCommune[insee].CN += logementsCN;
 
             logementsParCommune[insee].operationsCN++;
             nombreCN++;
