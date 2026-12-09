@@ -105,9 +105,14 @@ const typesNonReconnus = new Set();
  if (!insee) return;
 
  // Type d'opération
- const type = String(
- operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
- ).trim().toUpperCase();
+
+const type = String(
+    operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
+)
+.trim()
+.toUpperCase()
+.replace(/\s*-\s*/g, "-");
+
 
  // Création de la commune si nécessaire
  if (!logementsParCommune[insee]) {
@@ -360,4 +365,5 @@ map.on("zoomend", gererEtiquettesCommunes);
 
 </body>
 </html>
+
 
