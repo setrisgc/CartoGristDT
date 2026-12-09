@@ -62,7 +62,7 @@ grist.ready({
 });
 
 /* =========================================
-   RECUPERATION DES DONNEES GRIST
+ RECUPERATION DES DONNEES GRIST
 ========================================= */
 
 console.log("MON WIDGET CARTOGRIST EST DEMARRE");
@@ -70,11 +70,11 @@ console.log("MON WIDGET CARTOGRIST EST DEMARRE");
 
 grist.onRecords(function(records) {
 
-    console.log("Nombre d'opérations reçues :", records.length);
+ console.log("Nombre d'opérations reçues :", records.length);
 
-    // Convertir les valeurs en nombres
-    function convertirEnNombre(valeur) {
-        if (valeur === null || valeur === undefined || valeur === "") {
+ // Convertir les valeurs en nombres
+ function convertirEnNombre(valeur) {
+ if (valeur === null || valeur === undefined || valeur === "") {
             return 0;
         }
 
@@ -93,27 +93,28 @@ grist.onRecords(function(records) {
     let nombreCN = 0;
     let nombreExclues = 0;
     let nombreInconnues = 0;
+const typesNonReconnus = new Set();
 
-    records.forEach(function(operation) {
+ records.forEach(function(operation) {
 
-        // Code INSEE de la commune
-        const insee = String(operation.INSEE ?? "")
-            .trim()
-            .padStart(5, "0");
+ // Code INSEE de la commune
+ const insee = String(operation.INSEE ?? "")
+ .trim()
+ .padStart(5, "0");
 
-        if (!insee) return;
+ if (!insee) return;
 
-        // Type d'opération
-        const type = String(
-            operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
-        ).trim().toUpperCase();
+ // Type d'opération
+ const type = String(
+ operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
+ ).trim().toUpperCase();
 
-        // Création de la commune si nécessaire
-        if (!logementsParCommune[insee]) {
-            logementsParCommune[insee] = {
-                RENO: 0,
-                CN: 0,
-                operationsRENO: 0,
+ // Création de la commune si nécessaire
+ if (!logementsParCommune[insee]) {
+ logementsParCommune[insee] = {
+ RENO: 0,
+ CN: 0,
+ operationsRENO: 0,
                 operationsCN: 0
             };
         }
@@ -153,30 +154,34 @@ logementsParCommune[insee].CN += logementsCN;
 
         }
 
-        // Autres valeurs à identifier éventuellement
-        else {
-            nombreInconnues++;
-        }
+// Autres valeurs à identifier éventuellement
+else {
+    nombreInconnues++;
+    typesNonReconnus.add(type || "(vide)");
+}
 
-    });
+});
 
-    // Préparation du tableau de résultats
-    const bilan = Object.entries(logementsParCommune).map(
-        ([insee, valeurs]) => ({
-            INSEE: insee,
-            Logements_RENO: valeurs.RENO,
-            Logements_CN: valeurs.CN,
-            Total_logements: valeurs.RENO + valeurs.CN,
-            Operations_RENO: valeurs.operationsRENO,
-            Operations_CN: valeurs.operationsCN
-        })
-    );
 
-    console.log("----- BILAN DES OPERATIONS -----");
-    console.log("Opérations du groupe RENO :", nombreRENO);
-    console.log("Opérations du groupe CN :", nombreCN);
-    console.log("Opérations exclues :", nombreExclues);
-    console.log("Types non reconnus :", nombreInconnues);
+
+ // Préparation du tableau de résultats
+ const bilan = Object.entries(logementsParCommune).map(
+ ([insee, valeurs]) => ({
+ INSEE: insee,
+ Logements_RENO: valeurs.RENO,
+ Logements_CN: valeurs.CN,
+ Total_logements: valeurs.RENO + valeurs.CN,
+ Operations_RENO: valeurs.operationsRENO,
+ Operations_CN: valeurs.operationsCN
+ })
+ );
+
+ console.log("----- BILAN DES OPERATIONS -----");
+ console.log("Opérations du groupe RENO :", nombreRENO);
+ console.log("Opérations du groupe CN :", nombreCN);
+ console.log("Opérations exclues :", nombreExclues);
+ console.log("Types non reconnus :", nombreInconnues);
+console.log("Détail des types non reconnus :", [...typesNonReconnus]);
 
     console.log("Nombre de communes :", bilan.length);
     console.table(bilan);
@@ -333,4 +338,5 @@ map.on("zoomend", gererEtiquettesCommunes);
 
 </body>
 </html>
+
 
