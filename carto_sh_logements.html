@@ -69,11 +69,13 @@ console.log("MON WIDGET CARTOGRIST EST DEMARRE");
 
 grist.onRecords(function(records) {
 
-    console.log("GRIST A TRANSMIS LES DONNEES");
-
     console.log("Nombre de lignes récupérées :", records.length);
 
-    console.log("Première opération :", records[0]);
+    if (records.length > 0) {
+
+        console.log("Première opération :", records[0]);
+
+    }
 
 });
 
