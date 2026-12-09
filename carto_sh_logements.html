@@ -162,9 +162,7 @@ else {
 
 });
 
-
-
- // Préparation du tableau de résultats
+// Préparation du tableau de résultats
  const bilan = Object.entries(logementsParCommune).map(
  ([insee, valeurs]) => ({
  INSEE: insee,
@@ -175,6 +173,30 @@ else {
  Operations_CN: valeurs.operationsCN
  })
  );
+
+console.log("===== DETAIL DES OPERATIONS EXCLUES =====");
+
+records.forEach(function(operation) {
+
+    const type = String(
+        operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
+    ).trim().toUpperCase();
+
+    if (["DEMOL", "DEMOL-CN", "ACQ", "AUTRE"].includes(type)) {
+
+        console.log(
+            "EXCLUE :",
+            operation.INSEE,
+            operation.Commune,
+            type,
+            operation.Intitule_de_l_operation
+        );
+    }
+
+});
+
+console.log("===== FIN DU DETAIL =====");
+
 
  console.log("----- BILAN DES OPERATIONS -----");
  console.log("Opérations du groupe RENO :", nombreRENO);
@@ -338,5 +360,4 @@ map.on("zoomend", gererEtiquettesCommunes);
 
 </body>
 </html>
-
 
