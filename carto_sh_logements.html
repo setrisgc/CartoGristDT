@@ -249,7 +249,7 @@ let coucheCommunes = null;
 fetch(urlCommunes)
 .then(response => response.json())
 .then(data => {
-
+console.log("PROPRIETES DU PREMIER POINT :", data.features[0].properties);
     coucheCommunes = L.geoJSON(data, {
 
         pane: "communesPane",
