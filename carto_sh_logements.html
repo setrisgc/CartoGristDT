@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -24,6 +25,24 @@ html, body {
 
 .leaflet-container {
     background: #ffffff !important;
+}
+
+/* ÉTIQUETTES DES COMMUNES */
+
+.labelCommune {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #333333;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 0;
+    text-shadow: 1px 1px 2px white,
+                 -1px -1px 2px white;
+}
+
+.labelCommune::before {
+    display: none;
 }
 
 </style>
@@ -70,6 +89,13 @@ map.getPane("communesPane").style.zIndex = 400;
 
 map.createPane("arrondissementPane");
 map.getPane("arrondissementPane").style.zIndex = 500;
+
+/* Pane des points */
+
+map.createPane("communesPointsPane");
+map.getPane("communesPointsPane").style.zIndex = 600;
+
+/* Pane des étiquettes */
 
 map.createPane("communesLabelsPane");
 map.getPane("communesLabelsPane").style.zIndex = 650;
@@ -127,18 +153,16 @@ fetch(urlArrondissements)
 
 
 /* =========================================
-   POINTS DES COMMUNES
-   ========================================= */
+   POINTS ET ÉTIQUETTES DES COMMUNES
+========================================= */
+
+let communesPoints = null;
 
 fetch(urlCommunesPoints)
 
-.then(function(response) {
+.then(response => response.json())
 
-    return response.json();
-
-})
-
-.then(function(data) {
+.then(data => {
 
     communesPoints = L.geoJSON(data, {
 
@@ -146,28 +170,30 @@ fetch(urlCommunesPoints)
 
             const nom = feature.properties.NOM_COMM || "";
 
-         /* Création du point */
-const point = L.circleMarker(
-    latlng,
-    {
-        ...styleCommunes_points(feature),
-        pane: "communesPointsPane"
-    }
-);
+            /* Création du point */
+
+            const point = L.circleMarker(latlng, {
+
+                radius: 3,
+                fillColor: "#3388ff",
+                color: "#ffffff",
+                weight: 1,
+                opacity: 1,
+                fillOpacity: 1,
+                pane: "communesPointsPane"
+
+            });
 
             /* Étiquette de la commune */
+
             point.bindTooltip(nom, {
 
                 permanent: true,
-
                 direction: "center",
-
                 className: "labelCommune",
-
                 offset: [0, 0],
-
                 interactive: false,
-	     pane: "communesLabelsPane" 
+                pane: "communesLabelsPane"
 
             });
 
@@ -175,25 +201,24 @@ const point = L.circleMarker(
 
         }
 
-    });
+    }).addTo(map);
 
-/* Les points sont toujours visibles */
-communesPoints.addTo(map); 
+    /* Gestion initiale des étiquettes */
 
-
-
-    /*
-       Affichage des noms uniquement à partir
-       du zoom 10
-    */
     gererEtiquettesCommunes();
+
+})
+
+.catch(error => {
+
+    console.error("Erreur de chargement des points :", error);
 
 });
 
 
 /* =========================================
    AFFICHAGE DES ÉTIQUETTES À PARTIR DU ZOOM 10
-   ========================================= */
+========================================= */
 
 function gererEtiquettesCommunes() {
 
@@ -219,9 +244,8 @@ function gererEtiquettesCommunes() {
 
 
 /* =========================================
-   ACTUALISATION DES ÉTIQUETTES AU CHANGEMENT
-   DE ZOOM
-   ========================================= */
+   ACTUALISATION AU CHANGEMENT DE ZOOM
+========================================= */
 
 map.on("zoomend", gererEtiquettesCommunes);
 
@@ -229,5 +253,4 @@ map.on("zoomend", gererEtiquettesCommunes);
 
 </body>
 </html>
-
 
