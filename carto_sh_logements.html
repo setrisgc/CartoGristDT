@@ -127,72 +127,101 @@ fetch(urlArrondissements)
 
 
 /* =========================================
-   ETIQUETTES DES COMMUNES
-========================================= */
-
-let communesPoints = null;
+   POINTS DES COMMUNES
+   ========================================= */
 
 fetch(urlCommunesPoints)
-.then(response => response.json())
-.then(data => {
+
+.then(function(response) {
+
+    return response.json();
+
+})
+
+.then(function(data) {
 
     communesPoints = L.geoJSON(data, {
 
-        pane: "communesLabelsPane",
-
         pointToLayer: function(feature, latlng) {
 
-            return L.circleMarker(latlng, {
-                radius: 0,
-                opacity: 0,
-                fillOpacity: 0
+            const nom = feature.properties.NOM_COMM || "";
+
+         /* Création du point */
+const point = L.circleMarker(
+    latlng,
+    {
+        ...styleCommunes_points(feature),
+        pane: "communesPointsPane"
+    }
+);
+
+            /* Étiquette de la commune */
+            point.bindTooltip(nom, {
+
+                permanent: true,
+
+                direction: "center",
+
+                className: "labelCommune",
+
+                offset: [0, 0],
+
+                interactive: false,
+	     pane: "communesLabelsPane" 
+
             });
 
-        },
-
-        onEachFeature: function(feature, layer) {
-
-            const nom = feature.properties.NOM_COMM;
-
-            if (nom) {
-
-                layer.bindTooltip(nom, {
-                    permanent: true,
-                    direction: "center",
-                    className: "etiquetteCommune"
-                });
-
-            }
+            return point;
 
         }
 
-    }).addTo(map);
+    });
 
+/* Les points sont toujours visibles */
+communesPoints.addTo(map); 
+
+
+
+    /*
+       Affichage des noms uniquement à partir
+       du zoom 10
+    */
     gererEtiquettesCommunes();
 
 });
 
 
 /* =========================================
-   AFFICHAGE DES ETIQUETTES
-   A PARTIR DU ZOOM 10
-========================================= */
+   AFFICHAGE DES ÉTIQUETTES À PARTIR DU ZOOM 10
+   ========================================= */
 
 function gererEtiquettesCommunes() {
 
-    if (!communesPoints) return;
+    if (!communesPoints) {
+        return;
+    }
 
     communesPoints.eachLayer(function(layer) {
 
         if (map.getZoom() >= 10) {
+
             layer.openTooltip();
+
         } else {
+
             layer.closeTooltip();
+
         }
 
     });
 
 }
+
+
+/* =========================================
+   ACTUALISATION DES ÉTIQUETTES AU CHANGEMENT
+   DE ZOOM
+   ========================================= */
 
 map.on("zoomend", gererEtiquettesCommunes);
 
@@ -200,4 +229,5 @@ map.on("zoomend", gererEtiquettesCommunes);
 
 </body>
 </html>
+
 
