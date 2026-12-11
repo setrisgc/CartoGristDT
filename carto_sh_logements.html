@@ -11,24 +11,19 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 
 html, body {
- margin: 0;
- padding: 0;
- width: 100%;
- height: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
 }
 
 #map {
- width: 100%;
- height: 100%;
+    width: 100%;
+    height: 100%;
 }
 
 .leaflet-container {
- background: #ffffff !important;
-}
-
-.camembertIcon {
-    background: transparent !important;
-    border: none !important;
+    background: #ffffff !important;
 }
 
 </style>
@@ -39,8 +34,6 @@ html, body {
 <div id="map"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
 
 <script>
 
@@ -56,174 +49,6 @@ const urlArrondissements =
 
 const urlCommunesPoints =
 "https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes_points.geojson";
-
-
-/* =========================================
- CONNEXION A GRIST
-========================================= */
-
-grist.ready({
- requiredAccess: "read table"
-});
-
-/* =========================================
- RECUPERATION DES DONNEES GRIST
-========================================= */
-
-console.log("MON WIDGET CARTOGRIST EST DEMARRE");
-
-// Données partagées entre Grist et la carte
-let logementsParCommune = {};
-let pointsCommunesGeoJSON = null;
-let coucheCamemberts = null;
-
-grist.onRecords(function(records) {
-
- console.log("Nombre d'opérations reçues :", records.length);
-
- // Convertir les valeurs en nombres
- function convertirEnNombre(valeur) {
- if (valeur === null || valeur === undefined || valeur === "") {
-            return 0;
-        }
-
-        const nombre = Number(
-            String(valeur).trim().replace(",", ".")
-        );
-
-        return Number.isFinite(nombre) ? nombre : 0;
-    }
-
-    // Tableau qui accueillera les résultats par commune
-    logementsParCommune = {};
-
-    // Compteurs de vérification
-    let nombreRENO = 0;
-    let nombreCN = 0;
-    let nombreExclues = 0;
-    let nombreInconnues = 0;
-const typesNonReconnus = new Set();
-
- records.forEach(function(operation) {
-
- // Code INSEE de la commune
- const insee = String(operation.INSEE ?? "")
- .trim()
- .padStart(5, "0");
-
- if (!insee) return;
-
- // Type d'opération
-
-const type = String(
-    operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
-)
-.trim()
-.toUpperCase()
-.replace(/\s*-\s*/g, "-");
-
-
- // Création de la commune si nécessaire
- if (!logementsParCommune[insee]) {
- logementsParCommune[insee] = {
- RENO: 0,
- CN: 0,
- operationsRENO: 0,
-                operationsCN: 0
-            };
-        }
-
-        // GROUPE RENO : AA et RENO
-        if (["AA", "RENO"].includes(type)) {
-
-const logementsRENO = convertirEnNombre(operation.Reno);
-
-console.log("Contrôle RENO :", operation.INSEE, type, operation.Reno, "=>", logementsRENO);
-
-logementsParCommune[insee].RENO += logementsRENO;
-
-            logementsParCommune[insee].operationsRENO++;
-            nombreRENO++;
-
-        }
-
-        // GROUPE CN : AA-CN, CN, CN-Friche et VEFA
-        else if (["AA-CN", "CN", "CN-FRICHE", "VEFA"].includes(type)) {
-
-const logementsCN = convertirEnNombre(operation.Total_Plai_plus_pls);
-
-console.log("Contrôle CN :", operation.INSEE, type, operation.Total_Plai_plus_pls, "=>", logementsCN);
-
-logementsParCommune[insee].CN += logementsCN;
-
-            logementsParCommune[insee].operationsCN++;
-            nombreCN++;
-
-        }
-
-        // Types volontairement exclus
-        else if (["DEMOL", "DEMOL-CN", "ACQ", "AUTRE"].includes(type)) {
-
-            nombreExclues++;
-
-        }
-
-// Autres valeurs à identifier éventuellement
-else {
-    nombreInconnues++;
-    typesNonReconnus.add(type || "(vide)");
-}
-
-});
-
-// Préparation du tableau de résultats
- const bilan = Object.entries(logementsParCommune).map(
- ([insee, valeurs]) => ({
- INSEE: insee,
- Logements_RENO: valeurs.RENO,
- Logements_CN: valeurs.CN,
- Total_logements: valeurs.RENO + valeurs.CN,
- Operations_RENO: valeurs.operationsRENO,
- Operations_CN: valeurs.operationsCN
- })
- );
-
-console.log("===== DETAIL DES OPERATIONS EXCLUES =====");
-
-records.forEach(function(operation) {
-
-    const type = String(
-        operation.Type_d_operation_CN_VEFA_AA_RENO_ ?? ""
-    ).trim().toUpperCase();
-
-    if (["DEMOL", "DEMOL-CN", "ACQ", "AUTRE"].includes(type)) {
-
-        console.log(
-            "EXCLUE :",
-            operation.INSEE,
-            operation.Commune,
-            type,
-            operation.Intitule_de_l_operation
-        );
-    }
-
-});
-
-console.log("===== FIN DU DETAIL =====");
-
-
- console.log("----- BILAN DES OPERATIONS -----");
- console.log("Opérations du groupe RENO :", nombreRENO);
- console.log("Opérations du groupe CN :", nombreCN);
- console.log("Opérations exclues :", nombreExclues);
- console.log("Types non reconnus :", nombreInconnues);
-console.log("Détail des types non reconnus :", [...typesNonReconnus]);
-
- console.log("Nombre de communes :", bilan.length);
- console.table(bilan);
-afficherCamemberts();
-
-});
 
 
 /* =========================================
@@ -259,7 +84,7 @@ let coucheCommunes = null;
 fetch(urlCommunes)
 .then(response => response.json())
 .then(data => {
-console.log("PROPRIETES DU PREMIER POINT :", data.features[0].properties);
+
     coucheCommunes = L.geoJSON(data, {
 
         pane: "communesPane",
@@ -311,34 +136,33 @@ fetch(urlCommunesPoints)
 .then(response => response.json())
 .then(data => {
 
-    pointsCommunesGeoJSON = data;
-
     communesPoints = L.geoJSON(data, {
-pane: "communesLabelsPane",
 
- pointToLayer: function(feature, latlng) {
+        pane: "communesLabelsPane",
 
- return L.circleMarker(latlng, {
- radius: 0,
- opacity: 0,
- fillOpacity: 0
- });
+        pointToLayer: function(feature, latlng) {
 
- },
+            return L.circleMarker(latlng, {
+                radius: 0,
+                opacity: 0,
+                fillOpacity: 0
+            });
 
- onEachFeature: function(feature, layer) {
+        },
 
- const nom = feature.properties.NOM_COMM;
+        onEachFeature: function(feature, layer) {
 
- if (nom) {
+            const nom = feature.properties.NOM_COMM;
 
- layer.bindTooltip(nom, {
- permanent: true,
- direction: "center",
- className: "etiquetteCommune"
- });
+            if (nom) {
 
- }
+                layer.bindTooltip(nom, {
+                    permanent: true,
+                    direction: "center",
+                    className: "etiquetteCommune"
+                });
+
+            }
 
         }
 
@@ -346,199 +170,34 @@ pane: "communesLabelsPane",
 
     gererEtiquettesCommunes();
 
-afficherCamemberts();
 });
 
 
 /* =========================================
- AFFICHAGE DES ETIQUETTES
- A PARTIR DU ZOOM 10
+   AFFICHAGE DES ETIQUETTES
+   A PARTIR DU ZOOM 10
 ========================================= */
 
 function gererEtiquettesCommunes() {
 
- if (!communesPoints) return;
+    if (!communesPoints) return;
 
- communesPoints.eachLayer(function(layer) {
+    communesPoints.eachLayer(function(layer) {
 
- if (map.getZoom() >= 10) {
- layer.openTooltip();
- } else {
- layer.closeTooltip();
- }
+        if (map.getZoom() >= 10) {
+            layer.openTooltip();
+        } else {
+            layer.closeTooltip();
+        }
 
- });
+    });
 
 }
 
 map.on("zoomend", gererEtiquettesCommunes);
 
-
-
-/* =========================================
-   CREATION DES CAMEMBERTS RENO / CN
-========================================= */
-
-function afficherCamemberts() {
-
-    // On attend que Grist et le GeoJSON soient chargés
-    if (!pointsCommunesGeoJSON || !logementsParCommune) {
-        return;
-    }
-
-    // Supprimer les anciens camemberts
-    if (coucheCamemberts) {
-        map.removeLayer(coucheCamemberts);
-    }
-
-    coucheCamemberts = L.layerGroup();
-
-    // Création d'un secteur circulaire SVG
-    function creerSecteur(debut, fin, couleur) {
-
-        const rayon = 17;
-        const centre = 20;
-
-        const angle1 = debut * Math.PI / 180;
-        const angle2 = fin * Math.PI / 180;
-
-        const x1 = centre + rayon * Math.cos(angle1);
-        const y1 = centre + rayon * Math.sin(angle1);
-
-        const x2 = centre + rayon * Math.cos(angle2);
-        const y2 = centre + rayon * Math.sin(angle2);
-
-        const grandArc = (fin - debut) > 180 ? 1 : 0;
-
-        return `
-            <path
-                d="M ${centre} ${centre}
-                   L ${x1} ${y1}
-                   A ${rayon} ${rayon} 0 ${grandArc} 1 ${x2} ${y2}
-                   Z"
-                fill="${couleur}"
-                stroke="white"
-                stroke-width="1"
-            />
-        `;
-    }
-
-    // Parcours des points géographiques des communes
-    pointsCommunesGeoJSON.features.forEach(function(feature) {
-
-        const insee = String(
-            feature.properties.INSEE_COMM ?? ""
-        ).trim().padStart(5, "0");
-
-        const donnees = logementsParCommune[insee];
-
-        // Pas de données pour cette commune
-        if (!donnees) return;
-
-        const reno = donnees.RENO || 0;
-        const cn = donnees.CN || 0;
-
-        const total = reno + cn;
-
-        // Pas de logements à représenter
-        if (total <= 0) return;
-
-        // Proportion RENO
-        const proportionRENO = reno / total;
-
-        // Angle de séparation des deux parts
-        const angleSeparation = -90 + proportionRENO * 360;
-
-        let secteurs = "";
-
-        // Dessin de la part RENO
-        if (reno > 0) {
-            secteurs += creerSecteur(
-                -90,
-                angleSeparation,
-                "#9842b7"
-            );
-        }
-
-        // Dessin de la part CN
-        if (cn > 0) {
-            secteurs += creerSecteur(
-                angleSeparation,
-                270,
-                "#07b3e3"
-            );
-        }
-
-        // Création du camembert
-        const graphique = `
-            <svg
-                width="40"
-                height="40"
-                viewBox="0 0 40 40"
-                xmlns="http://www.w3.org/2000/svg"
-            >
-                ${secteurs}
-                <circle
-                    cx="20"
-                    cy="20"
-                    r="17"
-                    fill="none"
-                    stroke="#ffffff"
-                    stroke-width="1"
-                />
-            </svg>
-        `;
-
-        const icone = L.divIcon({
-            className: "camembertIcon",
-            html: graphique,
-            iconSize: [40, 40],
-            iconAnchor: [20, 20]
-        });
-
-        // Position géographique du point communal
-        const position = L.geoJSON(feature).getBounds().getCenter();
-
-        // Création du marqueur
-        const marqueur = L.marker(position, {
-            icon: icone
-        });
-
-        // Pourcentage des deux catégories
-        const pctRENO = (reno / total * 100).toFixed(1);
-        const pctCN = (cn / total * 100).toFixed(1);
-
-        marqueur.bindPopup(`
-            <b>${feature.properties.NOM_COMM}</b>
-            <hr>
-            <span style="color:#9842b7">■</span>
-            RENO : ${reno} logements (${pctRENO} %)
-            <br>
-            <span style="color:#07b3e3">■</span>
-            CN : ${cn} logements (${pctCN} %)
-            <hr>
-            <b>Total : ${total} logements</b>
-        `);
-
-        coucheCamemberts.addLayer(marqueur);
-
-    });
-
-    // Afficher les camemberts sur la carte
-    coucheCamemberts.addTo(map);
-
-    console.log(
-        "Nombre de camemberts affichés :",
-        coucheCamemberts.getLayers().length
-    );
-}
-
-
-
-
 </script>
 
 </body>
 </html>
-
 
