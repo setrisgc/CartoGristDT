@@ -219,7 +219,7 @@ function convertirNombre(valeur) {
             Intitule: table.Intitule_de_l_operation[i],
             Bailleur: table.Maitrise_d_ouvrage[i],
             Categorie: categorie,
-TypeFinancement: table.Type_de_financement[i],
+TypeOperation: table.Type_d_operation_CN_VEFA_AA_RENO_[i],
             Logements: logements,
             Statut: table.Operation_livree_Operation_en_cours[i],
             Annee: table.Annee[i]
@@ -366,7 +366,7 @@ function construirePopupHabitat(donnees) {
         <tr>
             <td>${echapperHTML(operation.Bailleur)}</td>
             <td>${echapperHTML(operation.Intitule)}</td>
-            <td>${echapperHTML(operation.TypeFinancement)}</td>
+            <td>${echapperHTML(operation.TypeOperation)}</td>
             <td style="text-align:center;">
                 ${Number(operation.Logements || 0).toLocaleString("fr-FR")}
             </td>
@@ -426,7 +426,7 @@ function construirePopupHabitat(donnees) {
                         <tr style="background:#eeeeee;">
                             <th>Bailleur</th>
                             <th>Opération</th>
-                            <th>Type de financement</th>
+                            <th>Type d'opération</th>
                             <th>Logements</th>
                             <th>Statut</th>
                         </tr>
