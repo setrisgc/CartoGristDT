@@ -67,6 +67,7 @@ grist.ready({
  requiredAccess: "read table"
 });
 
+
 /* =========================================
    TEST RECUPERATION DES DEUX TABLES
 ========================================= */
@@ -81,15 +82,30 @@ async function testerTablesGrist() {
         const operationsCD50 =
             await grist.docApi.fetchTable("Operations_CD50");
 
-console.log(
-  "COLONNES CAC :",
-  Object.keys(operationsCAC)
-);
+        console.log(
+            "COLONNES CAC :",
+            Object.keys(operationsCAC)
+        );
 
-console.log(
-  "COLONNES CD50 :",
-  Object.keys(operationsCD50)
-);
+        console.log(
+            "COLONNES CD50 :",
+            Object.keys(operationsCD50)
+        );
+
+        console.log(
+            "CATEGORIES CAC :",
+            operationsCAC.Correspondance_categorie
+        );
+
+        console.log(
+            "BAILLEURS CAC :",
+            [...new Set(operationsCAC.Maitrise_d_ouvrage)]
+        );
+
+        console.log(
+            "STATUTS CAC :",
+            [...new Set(operationsCAC.Operation_livree_Operation_en_cours)]
+        );
 
     } catch (error) {
 
@@ -101,8 +117,10 @@ console.log(
 
 testerTablesGrist();
 
-
 console.log("Connexion Grist initialisée");
+
+
+
 
 /* =========================================
    GEOJSON
