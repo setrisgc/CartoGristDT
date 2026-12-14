@@ -76,10 +76,10 @@ async function testerTablesGrist() {
     try {
 
         const operationsCAC =
-            await grist.docApi.fetchTable("operations_CAC");
+            await grist.docApi.fetchTable("Operations_CAC");
 
         const operationsCD50 =
-            await grist.docApi.fetchTable("operations_CD50");
+            await grist.docApi.fetchTable("Operations_CD50");
 
         console.log("LIGNES OPERATIONS CAC :", operationsCAC.id.length);
 
