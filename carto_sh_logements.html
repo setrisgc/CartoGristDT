@@ -81,13 +81,15 @@ async function testerTablesGrist() {
         const operationsCD50 =
             await grist.docApi.fetchTable("Operations_CD50");
 
-        console.log("LIGNES OPERATIONS CAC :", operationsCAC.id.length);
+console.log(
+  "COLONNES CAC :",
+  Object.keys(operationsCAC)
+);
 
-        console.log("LIGNES OPERATIONS CD50 :", operationsCD50.id.length);
-
-        console.log("PREMIERE OPERATION CAC :", operationsCAC);
-
-        console.log("PREMIERE OPERATION CD50 :", operationsCD50);
+console.log(
+  "COLONNES CD50 :",
+  Object.keys(operationsCD50)
+);
 
     } catch (error) {
 
