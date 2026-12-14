@@ -220,24 +220,24 @@ function convertirNombre(valeur) {
             Bailleur: table.Maitrise_d_ouvrage[i],
             Categorie: categorie,
 TypeOperation: table.Type_d_operation_CN_VEFA_AA_RENO_[i],
-            Logements: logements,
-            Statut: table.Operation_livree_Operation_en_cours[i],
-            Annee: table.Annee[i]
-        };
+ Logements: logements,
+ Statut: table.Operation_livree_Operation_en_cours[i],
+ Annee: table.Annee[i]
+ };
 
-        operationsHabitat.push(operation);
+ operationsHabitat.push(operation);
 
-        // Sans code INSEE, impossible de rattacher
-        // l'opération à une commune
-        if (!insee) continue;
+ // Sans code INSEE, impossible de rattacher
+ // l'opération à une commune
+ if (!insee) continue;
 
-        // Création de la commune si nécessaire
-        if (!communesHabitat[insee]) {
+ // Création de la commune si nécessaire
+ if (!communesHabitat[insee]) {
 
-            communesHabitat[insee] = {
-                INSEE: insee,
-                Commune: commune,
-                CN: 0,
+ communesHabitat[insee] = {
+ INSEE: insee,
+ Commune: commune,
+ CN: 0,
                 RENO: 0,
                 Total: 0,
                 operations: []
@@ -271,6 +271,22 @@ TypeOperation: table.Type_d_operation_CN_VEFA_AA_RENO_[i],
 // =========================================
 
 const listeCommunes = Object.values(communesHabitat);
+
+// =========================================
+// LISTE DES BAILLEURS DISPONIBLES
+// =========================================
+
+const listeBailleurs = [
+    ...new Set(
+        operationsHabitat
+            .map(operation => String(operation.Bailleur ?? "").trim())
+            .filter(bailleur => bailleur !== "")
+    )
+].sort((a, b) => a.localeCompare(b, "fr"));
+
+console.log("BAILLEURS DISPONIBLES :", listeBailleurs);
+
+
 
 /* =========================================
  RACCORDEMENT AVEC LE GEOJSON
