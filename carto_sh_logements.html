@@ -219,6 +219,7 @@ function convertirNombre(valeur) {
             Intitule: table.Intitule_de_l_operation[i],
             Bailleur: table.Maitrise_d_ouvrage[i],
             Categorie: categorie,
+TypeFinancement: table.Type_de_financement[i],
             Logements: logements,
             Statut: table.Operation_livree_Operation_en_cours[i],
             Annee: table.Annee[i]
@@ -365,7 +366,7 @@ function construirePopupHabitat(donnees) {
         <tr>
             <td>${echapperHTML(operation.Bailleur)}</td>
             <td>${echapperHTML(operation.Intitule)}</td>
-            <td>${echapperHTML(operation.Categorie)}</td>
+            <td>${echapperHTML(operation.TypeFinancement)}</td>
             <td style="text-align:center;">
                 ${Number(operation.Logements || 0).toLocaleString("fr-FR")}
             </td>
@@ -425,7 +426,7 @@ function construirePopupHabitat(donnees) {
                         <tr style="background:#eeeeee;">
                             <th>Bailleur</th>
                             <th>Opération</th>
-                            <th>Catégorie</th>
+                            <th>Type de financement</th>
                             <th>Logements</th>
                             <th>Statut</th>
                         </tr>
@@ -728,7 +729,7 @@ map.createPane("habitatChartsPane");
 map.getPane("habitatChartsPane").style.zIndex = 750;
 
 map.getPane("tooltipPane").style.zIndex = 800;
-
+map.getPane("popupPane").style.zIndex = 900;
 
 /* =========================================
    COUCHE COMMUNES
