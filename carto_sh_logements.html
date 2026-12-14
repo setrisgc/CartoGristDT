@@ -663,18 +663,115 @@ camembert.bindPopup(
     }
 );
 
+// Ajout à la couche
+ coucheCamembertsHabitat.addLayer(camembert);
 
+ });
 
-        // Ajout à la couche
-        coucheCamembertsHabitat.addLayer(camembert);
+ console.log(
+ "CAMEMBERTS HABITAT DESSINES :",
+ coucheCamembertsHabitat.getLayers().length
+ );
+}
+
+/* =========================================
+   PANNEAU DE SELECTION DES BAILLEURS
+========================================= */
+
+const controleBailleurs = L.control({
+    position: "topright"
+});
+
+controleBailleurs.onAdd = function(map) {
+
+    const div = L.DomUtil.create("div", "controle-bailleurs");
+
+    div.style.cssText = `
+        background: white;
+        padding: 10px;
+        border-radius: 6px;
+        box-shadow: 0 1px 5px rgba(0,0,0,0.35);
+        max-height: 65vh;
+        overflow-y: auto;
+        min-width: 220px;
+        font-size: 12px;
+    `;
+
+    div.innerHTML = `
+        <div style="
+            font-weight:bold;
+            cursor:pointer;
+            font-size:14px;
+            margin-bottom:8px;
+        ">
+            ▶ Filtre des bailleurs
+        </div>
+
+        <div class="liste-bailleurs" style="display:none;">
+
+            <label style="
+                display:block;
+                font-weight:bold;
+                padding:5px 0;
+                border-bottom:1px solid #ddd;
+                margin-bottom:5px;
+            ">
+                <input type="checkbox" id="tousBailleurs" checked>
+                Tous les bailleurs
+            </label>
+
+            <div id="casesBailleurs"></div>
+
+        </div>
+    `;
+
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+
+    const entete = div.querySelector("div");
+    const liste = div.querySelector(".liste-bailleurs");
+
+    entete.addEventListener("click", () => {
+        const ouvert = liste.style.display !== "none";
+        liste.style.display = ouvert ? "none" : "block";
+        entete.textContent = ouvert
+            ? "▶ Filtre des bailleurs"
+            : "▼ Filtre des bailleurs";
+    });
+
+    const conteneurCases = div.querySelector("#casesBailleurs");
+
+    listeBailleurs.forEach(bailleur => {
+
+        const label = document.createElement("label");
+
+        label.style.cssText = `
+            display:block;
+            padding:3px 0;
+            cursor:pointer;
+        `;
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = true;
+        checkbox.dataset.bailleur = normaliserBailleur(bailleur);
+
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(" " + bailleur));
+
+        conteneurCases.appendChild(label);
 
     });
 
-    console.log(
-        "CAMEMBERTS HABITAT DESSINES :",
-        coucheCamembertsHabitat.getLayers().length
-    );
-}
+    return div;
+};
+
+controleBailleurs.addTo(map);
+
+
+
+
 
 // Premier affichage
 afficherCamembertsHabitat();
