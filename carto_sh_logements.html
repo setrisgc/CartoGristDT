@@ -762,7 +762,7 @@ controleBailleurs.onAdd = function(map) {
  font-size:14px;
  margin-bottom:8px;
  ">
- ▶ Filtre des bailleurs
+ ▶ Légende et filtre
  </div>
 
  <div class="liste-bailleurs" style="display:none;">
@@ -816,8 +816,8 @@ controleBailleurs.onAdd = function(map) {
         const ouvert = liste.style.display !== "none";
         liste.style.display = ouvert ? "none" : "block";
         entete.textContent = ouvert
-            ? "▶ Filtre des bailleurs"
-            : "▼ Filtre des bailleurs";
+            ? "▶ Légende et filtres"
+            : "▼ Légende et filtres";
     });
 
     const conteneurCases = div.querySelector("#casesBailleurs");
