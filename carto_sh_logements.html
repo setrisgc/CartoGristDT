@@ -684,7 +684,6 @@ fetch(urlCommunesPoints)
 
         pointToLayer: function(feature, latlng) {
 
-            const nom = feature.properties.NOM_COMM || "";
 
             /* Création du point */
 
@@ -700,18 +699,7 @@ pane: "communesPointsPane"
 
             });
 
-            /* Étiquette de la commune */
 
-            point.bindTooltip(nom, {
-
-                permanent: true,
-                direction: "center",
-                className: "labelCommune",
-                offset: [0, 0],
-                interactive: false,
-                pane: "communesLabelsPane"
-
-            });
 
             return point;
 
@@ -721,7 +709,7 @@ pane: "communesPointsPane"
 
     /* Gestion initiale des étiquettes */
 
-    gererEtiquettesCommunes();
+ 
 
 })
 
@@ -732,38 +720,7 @@ pane: "communesPointsPane"
 });
 
 
-/* =========================================
-   AFFICHAGE DES ÉTIQUETTES À PARTIR DU ZOOM 10
-========================================= */
 
-function gererEtiquettesCommunes() {
-
-    if (!communesPoints) {
-        return;
-    }
-
-    communesPoints.eachLayer(function(layer) {
-
-        if (map.getZoom() >= 10) {
-
-            layer.openTooltip();
-
-        } else {
-
-            layer.closeTooltip();
-
-        }
-
-    });
-
-}
-
-
-/* =========================================
-   ACTUALISATION AU CHANGEMENT DE ZOOM
-========================================= */
-
-map.on("zoomend", gererEtiquettesCommunes);
 
 </script>
 
