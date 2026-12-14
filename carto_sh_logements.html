@@ -271,6 +271,44 @@ function convertirNombre(valeur) {
 
 const listeCommunes = Object.values(communesHabitat);
 
+
+/* =========================================
+   RACCORDEMENT AVEC LE GEOJSON
+========================================= */
+
+const urlCommunes =
+    "https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes.geojson";
+
+const reponseGeoJSON = await fetch(urlCommunes);
+
+if (!reponseGeoJSON.ok) {
+    throw new Error("Impossible de récupérer le GeoJSON des communes");
+}
+
+const geoJSONCommunes = await reponseGeoJSON.json();
+
+console.log(
+    "COMMUNES GEOJSON CHARGEES :",
+    geoJSONCommunes.features.length
+);
+
+// Correspondance entre les codes INSEE et les données Grist
+const communesCorrespondantes = geoJSONCommunes.features.filter(feature => {
+
+    const inseeGeoJSON = String(
+        feature.properties.INSEE_COMM ?? ""
+    ).trim();
+
+    return Boolean(communesHabitat[inseeGeoJSON]);
+
+});
+
+console.log(
+    "COMMUNES GRIST RETROUVEES DANS LE GEOJSON :",
+    communesCorrespondantes.length
+);
+
+
 console.log(
     "OPERATIONS CN / RENO CONSERVEES :",
     operationsHabitat.length
