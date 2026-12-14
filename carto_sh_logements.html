@@ -11,33 +11,33 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 
 html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
+ margin: 0;
+ padding: 0;
+ width: 100%;
+ height: 100%;
 }
 
 #map {
-    width: 100%;
-    height: 100%;
+ width: 100%;
+ height: 100%;
 }
 
 .leaflet-container {
-    background: #ffffff !important;
+ background: #ffffff !important;
 }
 
 /* ÉTIQUETTES DES COMMUNES */
 
 .labelCommune {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    color: #838383;
-    font-size: 7px;
-    font-weight: normal;
-    padding: 0;
-    text-shadow: 1px 1px 2px white,
-                 -1px -1px 2px white;
+ background: transparent;
+ border: none;
+ box-shadow: none;
+ color: #838383;
+ font-size: 7px;
+ font-weight: normal;
+ padding: 0;
+ text-shadow: 1px 1px 2px white,
+ -1px -1px 2px white;
 }
 
 .labelCommune::before {
@@ -54,6 +54,16 @@ html, body {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+
+/* =========================================
+   CONNEXION A GRIST
+========================================= */
+
+grist.ready({
+    requiredAccess: "full"
+});
+
+console.log("Connexion Grist initialisée");
 
 /* =========================================
    GEOJSON
