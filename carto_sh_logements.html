@@ -276,13 +276,27 @@ const listeCommunes = Object.values(communesHabitat);
 // LISTE DES BAILLEURS DISPONIBLES
 // =========================================
 
-const listeBailleurs = [
-    ...new Set(
-        operationsHabitat
-            .map(operation => String(operation.Bailleur ?? "").trim())
-            .filter(bailleur => bailleur !== "")
-    )
-].sort((a, b) => a.localeCompare(b, "fr"));
+const bailleursUniques = new Map();
+
+operationsHabitat.forEach(operation => {
+
+    const bailleur = String(operation.Bailleur ?? "").trim();
+
+    if (!bailleur) return;
+
+    const cle = bailleur
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+    if (!bailleursUniques.has(cle)) {
+        bailleursUniques.set(cle, bailleur);
+    }
+
+});
+
+const listeBailleurs = [...bailleursUniques.values()]
+    .sort((a, b) => a.localeCompare(b, "fr"));
 
 console.log("BAILLEURS DISPONIBLES :", listeBailleurs);
 
