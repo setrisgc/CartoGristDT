@@ -150,7 +150,6 @@ const bilanCategories = {
 
 console.log("BILAN DES CATEGORIES :", bilanCategories);
 
-
 // =========================================
 // CALCUL DES LOGEMENTS PAR COMMUNE
 // =========================================
@@ -308,6 +307,10 @@ console.table(
     }))
 );
 
+console.log(
+    "OPERATIONS SANS CODE INSEE :",
+    operationsHabitat.filter(op => !op.INSEE)
+);
 
         console.log(
             "COLONNES CAC :",
