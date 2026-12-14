@@ -67,20 +67,22 @@ grist.ready({
  requiredAccess: "read table"
 });
 
-
 /* =========================================
-   TEST RECUPERATION DES DEUX TABLES
+ TEST RECUPERATION DES DEUX TABLES
 ========================================= */
 
 async function testerTablesGrist() {
 
-    try {
+ try {
 
-        const operationsCAC =
-            await grist.docApi.fetchTable("Operations_CAC");
+ const operationsCAC =
+ await grist.docApi.fetchTable("Operations_CAC");
 
         const operationsCD50 =
             await grist.docApi.fetchTable("Operations_CD50");
+
+const categories =
+    await grist.docApi.fetchTable("Categorie");
 
         console.log(
             "COLONNES CAC :",
@@ -106,6 +108,28 @@ async function testerTablesGrist() {
             "STATUTS CAC :",
             [...new Set(operationsCAC.Operation_livree_Operation_en_cours)]
         );
+
+console.log(
+ "CATEGORIES CD50 :",
+ operationsCD50.Correspondance_categorie
+);
+
+console.log(
+ "BAILLEURS CD50 :",
+ [...new Set(operationsCD50.Maitrise_d_ouvrage)]
+);
+
+console.log(
+    "COLONNES CATEGORIE :",
+    Object.keys(categories)
+);
+
+console.log(
+    "CONTENU TABLE CATEGORIE :",
+    categories
+);
+
+
 
     } catch (error) {
 
