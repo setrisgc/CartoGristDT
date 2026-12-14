@@ -344,9 +344,107 @@ console.log(
 );
 
 
+/* =========================================
+   CONSTRUCTION DE LA FENETRE DES OPERATIONS
+========================================= */
+
+// Sécurisation des textes provenant de Grist
+function echapperHTML(valeur) {
+    return String(valeur ?? "—").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+}
+
+function construirePopupHabitat(donnees) {
+
+    const lignesOperations = donnees.operations.map(operation => `
+        <tr>
+            <td>${echapperHTML(operation.Bailleur)}</td>
+            <td>${echapperHTML(operation.Intitule)}</td>
+            <td>${echapperHTML(operation.Categorie)}</td>
+            <td style="text-align:center;">
+                ${Number(operation.Logements || 0).toLocaleString("fr-FR")}
+            </td>
+            <td>${echapperHTML(operation.Statut)}</td>
+        </tr>
+    `).join("");
+
+    return `
+        <div style="min-width:300px; max-width:620px;">
+
+            <h3 style="
+                margin:0 0 12px 0;
+                padding:10px;
+                background:#fff2b2;
+                text-align:center;
+                border-radius:5px;
+            ">
+                ${echapperHTML(donnees.Commune)}
+            </h3>
+
+            <div style="
+                display:flex;
+                justify-content:space-around;
+                gap:8px;
+                margin-bottom:12px;
+                text-align:center;
+            ">
+                <div>
+                    <strong style="color:#9842b7;">CN</strong><br>
+                    ${donnees.CN.toLocaleString("fr-FR")}
+                </div>
+
+                <div>
+                    <strong style="color:#ff9a3b;">RENO</strong><br>
+                    ${donnees.RENO.toLocaleString("fr-FR")}
+                </div>
+
+                <div>
+                    <strong>Total</strong><br>
+                    ${donnees.Total.toLocaleString("fr-FR")}
+                </div>
+            </div>
+
+            <p>
+                <strong>${donnees.operations.length}</strong>
+                opération(s) recensée(s)
+            </p>
+
+            <div style="max-height:300px; overflow:auto;">
+
+                <table style="
+                    width:100%;
+                    border-collapse:collapse;
+                    font-size:12px;
+                ">
+                    <thead>
+                        <tr style="background:#eeeeee;">
+                            <th>Bailleur</th>
+                            <th>Opération</th>
+                            <th>Catégorie</th>
+                            <th>Logements</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${lignesOperations}
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    `;
+}
+
+
 
 /* =========================================
-   CAMEMBERTS DES LOGEMENTS HABITAT
+ CAMEMBERTS DES LOGEMENTS HABITAT
 ========================================= */
 
 // Création de la couche des camemberts
@@ -354,26 +452,26 @@ const coucheCamembertsHabitat = L.layerGroup().addTo(map);
 
 // Nombre total maximum de logements dans une commune
 const totalMaximum = Math.max(
-    ...listeCommunes.map(commune => commune.Total),
-    1
+ ...listeCommunes.map(commune => commune.Total),
+ 1
 );
 
 // Fonction qui dessine ou redessine les camemberts
 function afficherCamembertsHabitat() {
 
-    // On efface les anciens camemberts
-    coucheCamembertsHabitat.clearLayers();
+ // On efface les anciens camemberts
+ coucheCamembertsHabitat.clearLayers();
 
-    // Facteur d'agrandissement selon le zoom
-    const zoom = map.getZoom();
+ // Facteur d'agrandissement selon le zoom
+ const zoom = map.getZoom();
 
 const facteurZoom = Math.min(
-    1.7,
-    1 + Math.max(0, zoom - 8) * 0.12
+ 1.7,
+ 1 + Math.max(0, zoom - 8) * 0.12
 );
 
-    // Parcours des points des communes Habitat
-    pointsCommunesHabitat.forEach(feature => {
+ // Parcours des points des communes Habitat
+ pointsCommunesHabitat.forEach(feature => {
 
         const insee = String(
             feature.properties.INSEE_COMM ?? ""
@@ -443,6 +541,19 @@ const taille = Math.round(
                 direction: "top"
             }
         );
+
+
+// Fenêtre détaillée au clic
+camembert.bindPopup(
+    construirePopupHabitat(donnees),
+    {
+        maxWidth: 650,
+        maxHeight: 450,
+        autoPan: true
+    }
+);
+
+
 
         // Ajout à la couche
         coucheCamembertsHabitat.addLayer(camembert);
