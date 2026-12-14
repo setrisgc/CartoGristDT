@@ -320,6 +320,58 @@ let bailleursSelectionnes = new Set(
     listeBailleurs.map(normaliserBailleur)
 );
 
+/* =========================================
+ NORMALISATION DES PERIODES
+========================================= */
+
+function normaliserAnnee(valeur) {
+
+ const periode = String(valeur ?? "").trim();
+
+ // Regroupement de toutes les variantes de "En cours"
+ if (periode.toLowerCase().startsWith("en cours")) {
+ return "En cours";
+ }
+
+ return periode;
+}
+
+
+// =========================================
+// LISTE DES PERIODES DISPONIBLES
+// =========================================
+
+const listeAnnees = [
+    ...new Set(
+        operationsHabitat
+            .map(operation => normaliserAnnee(operation.Annee))
+            .filter(annee => annee !== "")
+    )
+].sort((a, b) => {
+
+    const ordre = [
+        "Opération agréée et non livrée",
+        "Pas de fonds FNAP mais agrément nécessaire",
+        "Solde 2024",
+        "Solde 2025",
+        "Solde 2026",
+        "En cours"
+    ];
+
+    return ordre.indexOf(a) - ordre.indexOf(b);
+});
+
+console.log("PERIODES DISPONIBLES :", listeAnnees);
+
+// =========================================
+// SELECTION DES PERIODES
+// =========================================
+
+// Toutes les périodes sont sélectionnées au démarrage
+let anneesSelectionnees = new Set(listeAnnees);
+
+
+
 // Recalcul des logements selon les bailleurs sélectionnés
 function construireCommunesFiltrees() {
 
@@ -380,55 +432,6 @@ let communesFiltrees = construireCommunesFiltrees();
 console.log("COMMUNES FILTREES :", Object.keys(communesFiltrees).length);
 
 
-/* =========================================
- NORMALISATION DES PERIODES
-========================================= */
-
-function normaliserAnnee(valeur) {
-
- const periode = String(valeur ?? "").trim();
-
- // Regroupement de toutes les variantes de "En cours"
- if (periode.toLowerCase().startsWith("en cours")) {
- return "En cours";
- }
-
- return periode;
-}
-
-
-// =========================================
-// LISTE DES PERIODES DISPONIBLES
-// =========================================
-
-const listeAnnees = [
-    ...new Set(
-        operationsHabitat
-            .map(operation => normaliserAnnee(operation.Annee))
-            .filter(annee => annee !== "")
-    )
-].sort((a, b) => {
-
-    const ordre = [
-        "Opération agréée et non livrée",
-        "Pas de fonds FNAP mais agrément nécessaire",
-        "Solde 2024",
-        "Solde 2025",
-        "Solde 2026",
-        "En cours"
-    ];
-
-    return ordre.indexOf(a) - ordre.indexOf(b);
-});
-
-console.log("PERIODES DISPONIBLES :", listeAnnees);
-
-// =========================================
-// SELECTION DES PERIODES
-// =========================================
-
-// Toutes les périodes sont sélectionnées au démarrage
-let anneesSelectionnees = new Set(listeAnnees);
 
 
 /* =========================================
