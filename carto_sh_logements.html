@@ -301,7 +301,6 @@ const listeBailleurs = [...bailleursUniques.values()]
 console.log("BAILLEURS DISPONIBLES :", listeBailleurs);
 
 
-
 // =========================================
 // PREPARATION DU FILTRE DES BAILLEURS
 // =========================================
@@ -309,11 +308,11 @@ console.log("BAILLEURS DISPONIBLES :", listeBailleurs);
 // Uniformisation des noms pour éviter les différences
 // de majuscules ou d'accents
 function normaliserBailleur(valeur) {
-    return String(valeur ?? "")
-        .trim()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
+ return String(valeur ?? "")
+ .trim()
+ .normalize("NFD")
+ .replace(/[\u0300-\u036f]/g, "")
+ .toLowerCase();
 }
 
 // Au démarrage, tous les bailleurs sont sélectionnés
@@ -328,11 +327,18 @@ function construireCommunesFiltrees() {
 
     operationsHabitat.forEach(operation => {
 
-        const cleBailleur = normaliserBailleur(operation.Bailleur);
+// Vérification du bailleur
+const cleBailleur = normaliserBailleur(operation.Bailleur);
 
-        if (!bailleursSelectionnes.has(cleBailleur)) return;
+if (!bailleursSelectionnes.has(cleBailleur)) return;
 
-        if (!operation.INSEE) return;
+// Vérification de la période
+const periode = normaliserAnnee(operation.Annee);
+
+if (!anneesSelectionnees.has(periode)) return;
+
+// Vérification du code INSEE
+if (!operation.INSEE) return;
 
         const insee = operation.INSEE;
 
@@ -373,6 +379,56 @@ let communesFiltrees = construireCommunesFiltrees();
 
 console.log("COMMUNES FILTREES :", Object.keys(communesFiltrees).length);
 
+
+/* =========================================
+ NORMALISATION DES PERIODES
+========================================= */
+
+function normaliserAnnee(valeur) {
+
+ const periode = String(valeur ?? "").trim();
+
+ // Regroupement de toutes les variantes de "En cours"
+ if (periode.toLowerCase().startsWith("en cours")) {
+ return "En cours";
+ }
+
+ return periode;
+}
+
+
+// =========================================
+// LISTE DES PERIODES DISPONIBLES
+// =========================================
+
+const listeAnnees = [
+    ...new Set(
+        operationsHabitat
+            .map(operation => normaliserAnnee(operation.Annee))
+            .filter(annee => annee !== "")
+    )
+].sort((a, b) => {
+
+    const ordre = [
+        "Opération agréée et non livrée",
+        "Pas de fonds FNAP mais agrément nécessaire",
+        "Solde 2024",
+        "Solde 2025",
+        "Solde 2026",
+        "En cours"
+    ];
+
+    return ordre.indexOf(a) - ordre.indexOf(b);
+});
+
+console.log("PERIODES DISPONIBLES :", listeAnnees);
+
+// =========================================
+// SELECTION DES PERIODES
+// =========================================
+
+// Toutes les périodes sont sélectionnées au démarrage
+let anneesSelectionnees = new Set(listeAnnees);
 
 
 /* =========================================
@@ -721,6 +777,29 @@ controleBailleurs.onAdd = function(map) {
 
             <div id="casesBailleurs"></div>
 
+<!-- FILTRE DES PERIODES -->
+<div style="
+    font-weight:bold;
+    margin-top:12px;
+    padding-top:8px;
+    border-top:1px solid #ddd;
+">
+    Périodes
+</div>
+
+<label style="
+    display:block;
+    font-weight:bold;
+    padding:5px 0;
+    border-bottom:1px solid #ddd;
+    margin-bottom:5px;
+">
+    <input type="checkbox" id="toutesAnnees" checked>
+    Toutes les périodes
+</label>
+
+<div id="casesAnnees"></div>
+
         </div>
     `;
 
@@ -740,21 +819,20 @@ controleBailleurs.onAdd = function(map) {
 
     const conteneurCases = div.querySelector("#casesBailleurs");
 
-
 // Gestion de la case "Tous les bailleurs"
 const caseTous = div.querySelector("#tousBailleurs");
 
 caseTous.addEventListener("change", () => {
 
-    bailleursSelectionnes.clear();
+ bailleursSelectionnes.clear();
 
-    if (caseTous.checked) {
-        listeBailleurs.forEach(bailleur => {
-            bailleursSelectionnes.add(normaliserBailleur(bailleur));
-        });
-    }
+ if (caseTous.checked) {
+ listeBailleurs.forEach(bailleur => {
+ bailleursSelectionnes.add(normaliserBailleur(bailleur));
+ });
+ }
 
-    // Mise à jour de toutes les cases individuelles
+ // Mise à jour de toutes les cases individuelles
     div.querySelectorAll("#casesBailleurs input").forEach(checkbox => {
         checkbox.checked = caseTous.checked;
     });
@@ -816,6 +894,81 @@ checkbox.addEventListener("change", () => {
 });
 
 });
+
+
+/* =========================================
+   CREATION DES CASES DES PERIODES
+========================================= */
+
+const conteneurAnnees = div.querySelector("#casesAnnees");
+const caseToutesAnnees = div.querySelector("#toutesAnnees");
+
+listeAnnees.forEach(annee => {
+
+    const label = document.createElement("label");
+
+    label.style.cssText = `
+        display:block;
+        padding:3px 0;
+        cursor:pointer;
+    `;
+
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.checked = true;
+    checkbox.dataset.annee = annee;
+
+    label.appendChild(checkbox);
+    label.appendChild(document.createTextNode(" " + annee));
+
+    conteneurAnnees.appendChild(label);
+
+    // Action lorsqu'une période est cochée ou décochée
+    checkbox.addEventListener("change", () => {
+
+        if (checkbox.checked) {
+            anneesSelectionnees.add(annee);
+        } else {
+            anneesSelectionnees.delete(annee);
+        }
+
+        // Mise à jour de la case "Toutes les périodes"
+        caseToutesAnnees.checked =
+            anneesSelectionnees.size === listeAnnees.length;
+
+        // Recalcul et redessin
+        communesFiltrees = construireCommunesFiltrees();
+        afficherCamembertsHabitat();
+
+    });
+
+});
+
+// Action de la case "Toutes les périodes"
+caseToutesAnnees.addEventListener("change", () => {
+
+    anneesSelectionnees.clear();
+
+    if (caseToutesAnnees.checked) {
+        listeAnnees.forEach(annee => {
+            anneesSelectionnees.add(annee);
+        });
+    }
+
+    // Mise à jour des cases individuelles
+    div.querySelectorAll("#casesAnnees input").forEach(checkbox => {
+        checkbox.checked = caseToutesAnnees.checked;
+    });
+
+    // Recalcul et redessin
+    communesFiltrees = construireCommunesFiltrees();
+    afficherCamembertsHabitat();
+
+});
+
+
+
 
 
     return div;
