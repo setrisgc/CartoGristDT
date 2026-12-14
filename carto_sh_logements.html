@@ -344,7 +344,7 @@ function normaliserAnnee(valeur) {
 const listeAnnees = [
     ...new Set(
         operationsHabitat
-            .map(operation => normaliserAnnee(operation.Annee))
+            .map(operation => normaliserAnnee(operation.Statut))
             .filter(annee => annee !== "")
     )
 ].sort((a, b) => {
@@ -385,7 +385,7 @@ const cleBailleur = normaliserBailleur(operation.Bailleur);
 if (!bailleursSelectionnes.has(cleBailleur)) return;
 
 // Vérification de la période
-const periode = normaliserAnnee(operation.Annee);
+const periode = normaliserAnnee(operation.Statut);
 
 if (!anneesSelectionnees.has(periode)) return;
 
@@ -1256,4 +1256,3 @@ pane: "communesPointsPane"
 
 </body>
 </html>
-
