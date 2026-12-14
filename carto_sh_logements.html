@@ -673,47 +673,46 @@ camembert.bindPopup(
  coucheCamembertsHabitat.getLayers().length
  );
 }
-
 /* =========================================
-   PANNEAU DE SELECTION DES BAILLEURS
+ PANNEAU DE SELECTION DES BAILLEURS
 ========================================= */
 
 const controleBailleurs = L.control({
-    position: "topright"
+ position: "topright"
 });
 
 controleBailleurs.onAdd = function(map) {
 
-    const div = L.DomUtil.create("div", "controle-bailleurs");
+ const div = L.DomUtil.create("div", "controle-bailleurs");
 
-    div.style.cssText = `
-        background: white;
-        padding: 10px;
-        border-radius: 6px;
-        box-shadow: 0 1px 5px rgba(0,0,0,0.35);
-        max-height: 65vh;
-        overflow-y: auto;
-        min-width: 220px;
-        font-size: 12px;
-    `;
+ div.style.cssText = `
+ background: white;
+ padding: 10px;
+ border-radius: 6px;
+ box-shadow: 0 1px 5px rgba(0,0,0,0.35);
+ max-height: 65vh;
+ overflow-y: auto;
+ min-width: 220px;
+ font-size: 12px;
+ `;
 
-    div.innerHTML = `
-        <div style="
-            font-weight:bold;
-            cursor:pointer;
-            font-size:14px;
-            margin-bottom:8px;
-        ">
-            ▶ Filtre des bailleurs
-        </div>
+ div.innerHTML = `
+ <div style="
+ font-weight:bold;
+ cursor:pointer;
+ font-size:14px;
+ margin-bottom:8px;
+ ">
+ ▶ Filtre des bailleurs
+ </div>
 
-        <div class="liste-bailleurs" style="display:none;">
+ <div class="liste-bailleurs" style="display:none;">
 
-            <label style="
-                display:block;
-                font-weight:bold;
-                padding:5px 0;
-                border-bottom:1px solid #ddd;
+ <label style="
+ display:block;
+ font-weight:bold;
+ padding:5px 0;
+ border-bottom:1px solid #ddd;
                 margin-bottom:5px;
             ">
                 <input type="checkbox" id="tousBailleurs" checked>
@@ -741,6 +740,34 @@ controleBailleurs.onAdd = function(map) {
 
     const conteneurCases = div.querySelector("#casesBailleurs");
 
+
+// Gestion de la case "Tous les bailleurs"
+const caseTous = div.querySelector("#tousBailleurs");
+
+caseTous.addEventListener("change", () => {
+
+    bailleursSelectionnes.clear();
+
+    if (caseTous.checked) {
+        listeBailleurs.forEach(bailleur => {
+            bailleursSelectionnes.add(normaliserBailleur(bailleur));
+        });
+    }
+
+    // Mise à jour de toutes les cases individuelles
+    div.querySelectorAll("#casesBailleurs input").forEach(checkbox => {
+        checkbox.checked = caseTous.checked;
+    });
+
+    // Recalcul des communes
+    communesFiltrees = construireCommunesFiltrees();
+
+    // Redessin des camemberts
+    afficherCamembertsHabitat();
+
+});
+
+
     listeBailleurs.forEach(bailleur => {
 
         const label = document.createElement("label");
@@ -760,9 +787,36 @@ controleBailleurs.onAdd = function(map) {
         label.appendChild(checkbox);
         label.appendChild(document.createTextNode(" " + bailleur));
 
-        conteneurCases.appendChild(label);
+    
+conteneurCases.appendChild(label);
 
-    });
+// Action lorsqu'on coche ou décoche un bailleur
+checkbox.addEventListener("change", () => {
+
+    const cle = checkbox.dataset.bailleur;
+
+    if (checkbox.checked) {
+        bailleursSelectionnes.add(cle);
+    } else {
+        bailleursSelectionnes.delete(cle);
+    }
+
+    // Mise à jour de la case "Tous les bailleurs"
+    const tous = div.querySelector("#tousBailleurs");
+
+    tous.checked =
+        bailleursSelectionnes.size === listeBailleurs.length;
+
+    // Recalcul des données communales
+    communesFiltrees = construireCommunesFiltrees();
+
+    // Redessin des camemberts
+    afficherCamembertsHabitat();
+
+});
+
+});
+
 
     return div;
 };
@@ -1046,3 +1100,4 @@ pane: "communesPointsPane"
 
 </body>
 </html>
+
