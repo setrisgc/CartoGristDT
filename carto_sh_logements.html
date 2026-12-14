@@ -82,7 +82,75 @@ async function testerTablesGrist() {
             await grist.docApi.fetchTable("Operations_CD50");
 
 const categories =
-    await grist.docApi.fetchTable("Categorie");
+ await grist.docApi.fetchTable("Categorie");
+
+// =========================================
+// CORRESPONDANCE DES CATEGORIES
+// =========================================
+
+const typesCategories = {};
+
+categories.id.forEach((id, index) => {
+
+ typesCategories[id] = categories.type[index];
+
+});
+
+console.log(
+ "CORRESPONDANCE DES CATEGORIES :",
+ typesCategories
+);
+
+// =========================================
+// FONCTION DE CLASSIFICATION
+// =========================================
+
+function determinerCategorie(operation) {
+
+ const idCategorie = operation;
+
+ const type = typesCategories[idCategorie];
+
+ if (type === "CN") return "CN";
+
+ if (type === "RENO") return "RENO";
+
+ return null;
+}
+
+// =========================================
+// TEST DE CLASSIFICATION DES OPERATIONS
+// =========================================
+
+const bilanCategories = {
+    CN: 0,
+    RENO: 0,
+    EXCLUES: 0
+};
+
+[operationsCAC, operationsCD50].forEach(table => {
+
+    table.Correspondance_categorie.forEach(id => {
+
+        const categorie = determinerCategorie(id);
+
+        if (categorie === "CN") {
+            bilanCategories.CN++;
+        }
+        else if (categorie === "RENO") {
+            bilanCategories.RENO++;
+        }
+        else {
+            bilanCategories.EXCLUES++;
+        }
+
+    });
+
+});
+
+console.log("BILAN DES CATEGORIES :", bilanCategories);
+
+
 
         console.log(
             "COLONNES CAC :",
