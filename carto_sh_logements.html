@@ -222,7 +222,6 @@ function convertirNombre(valeur) {
 TypeOperation: table.Type_d_operation_CN_VEFA_AA_RENO_[i],
  Logements: logements,
  Statut: table.Operation_livree_Operation_en_cours[i],
- Annee: table.Annee[i]
  };
 
  operationsHabitat.push(operation);
@@ -324,16 +323,16 @@ let bailleursSelectionnes = new Set(
  NORMALISATION DES PERIODES
 ========================================= */
 
-function normaliserAnnee(valeur) {
+function normaliserStatut(valeur) {
 
- const periode = String(valeur ?? "").trim();
+ const statut = String(valeur ?? "").trim();
 
  // Regroupement de toutes les variantes de "En cours"
- if (periode.toLowerCase().startsWith("en cours")) {
+ if (statut.toLowerCase().startsWith("en cours")) {
  return "En cours";
  }
 
- return periode;
+ return statut;
 }
 
 
@@ -341,11 +340,11 @@ function normaliserAnnee(valeur) {
 // LISTE DES PERIODES DISPONIBLES
 // =========================================
 
-const listeAnnees = [
+const listeStatuts = [
     ...new Set(
         operationsHabitat
-            .map(operation => normaliserAnnee(operation.Statut))
-            .filter(annee => annee !== "")
+            .map(operation => normaliserStatut (operation.Statut))
+            .filter(statut => statut !== "")
     )
 ].sort((a, b) => {
 
@@ -361,14 +360,14 @@ const listeAnnees = [
     return ordre.indexOf(a) - ordre.indexOf(b);
 });
 
-console.log("PERIODES DISPONIBLES :", listeAnnees);
+console.log("PERIODES DISPONIBLES :", listeStatuts);
 
 // =========================================
 // SELECTION DES PERIODES
 // =========================================
 
 // Toutes les périodes sont sélectionnées au démarrage
-let anneesSelectionnees = new Set(listeAnnees);
+let statutsSelectionnes = new Set(listeStatuts);
 
 
 
@@ -385,9 +384,9 @@ const cleBailleur = normaliserBailleur(operation.Bailleur);
 if (!bailleursSelectionnes.has(cleBailleur)) return;
 
 // Vérification de la période
-const periode = normaliserAnnee(operation.Statut);
+const statut = normaliserStatut (operation.Statut);
 
-if (!anneesSelectionnees.has(periode)) return;
+if (!statutsSelectionnes.has(statut)) return;
 
 // Vérification du code INSEE
 if (!operation.INSEE) return;
@@ -438,10 +437,10 @@ console.log("COMMUNES FILTREES :", Object.keys(communesFiltrees).length);
  RACCORDEMENT AVEC LE GEOJSON
 ========================================= */
 
-const urlCommunes =
+const urlCommunesHabitat =
  "https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes.geojson";
 
-const reponseGeoJSON = await fetch(urlCommunes);
+const reponseGeoJSON = await fetch(urlCommunesHabitat);
 
 if (!reponseGeoJSON.ok) {
     throw new Error("Impossible de récupérer le GeoJSON des communes");
@@ -760,7 +759,7 @@ controleBailleurs.onAdd = function(map) {
  font-weight:bold;
  cursor:pointer;
  font-size:14px;
- margin-bottom:8px;
+ margin-bottom:0;
  ">
  ▶ Légende et filtre
  </div>
@@ -790,11 +789,11 @@ controleBailleurs.onAdd = function(map) {
     border-bottom:1px solid #ddd;
     margin-bottom:5px;
 ">
-    <input type="checkbox" id="toutesAnnees" checked>
+    <input type="checkbox" id="tousStatuts" checked>
     Toutes les périodes
 </label>
 
-<div id="casesAnnees"></div>
+<div id="casesStatuts"></div>
 
         </div>
     `;
@@ -809,8 +808,8 @@ controleBailleurs.onAdd = function(map) {
         const ouvert = liste.style.display !== "none";
         liste.style.display = ouvert ? "none" : "block";
         entete.textContent = ouvert
-            ? "▶ Légende et filtres"
-            : "▼ Légende et filtres";
+            ? "▶ Légende et filtre"
+            : "▼ Légende et filtre";
     });
 
     const conteneurCases = div.querySelector("#casesBailleurs");
@@ -891,15 +890,15 @@ checkbox.addEventListener("change", () => {
 
 });
 
-
 /* =========================================
-   CREATION DES CASES DES PERIODES
+   CREATION DES CASES DES STATUTS
 ========================================= */
 
-const conteneurAnnees = div.querySelector("#casesAnnees");
-const caseToutesAnnees = div.querySelector("#toutesAnnees");
+const conteneurStatuts = div.querySelector("#casesStatuts");
+const caseTousStatuts = div.querySelector("#tousStatuts");
 
-listeAnnees.forEach(annee => {
+// Création d'une case pour chaque statut
+listeStatuts.forEach(statut => {
 
     const label = document.createElement("label");
 
@@ -913,25 +912,25 @@ listeAnnees.forEach(annee => {
 
     checkbox.type = "checkbox";
     checkbox.checked = true;
-    checkbox.dataset.annee = annee;
+    checkbox.dataset.statut = statut;
 
     label.appendChild(checkbox);
-    label.appendChild(document.createTextNode(" " + annee));
+    label.appendChild(document.createTextNode(" " + statut));
 
-    conteneurAnnees.appendChild(label);
+    conteneurStatuts.appendChild(label);
 
-    // Action lorsqu'une période est cochée ou décochée
+    // Action lorsqu'un statut est coché ou décoché
     checkbox.addEventListener("change", () => {
 
         if (checkbox.checked) {
-            anneesSelectionnees.add(annee);
+            statutsSelectionnes.add(statut);
         } else {
-            anneesSelectionnees.delete(annee);
+            statutsSelectionnes.delete(statut);
         }
 
         // Mise à jour de la case "Toutes les périodes"
-        caseToutesAnnees.checked =
-            anneesSelectionnees.size === listeAnnees.length;
+        caseTousStatuts.checked =
+            statutsSelectionnes.size === listeStatuts.length;
 
         // Recalcul et redessin
         communesFiltrees = construireCommunesFiltrees();
@@ -942,19 +941,19 @@ listeAnnees.forEach(annee => {
 });
 
 // Action de la case "Toutes les périodes"
-caseToutesAnnees.addEventListener("change", () => {
+caseTousStatuts.addEventListener("change", () => {
 
-    anneesSelectionnees.clear();
+    statutsSelectionnes.clear();
 
-    if (caseToutesAnnees.checked) {
-        listeAnnees.forEach(annee => {
-            anneesSelectionnees.add(annee);
+    if (caseTousStatuts.checked) {
+        listeStatuts.forEach(statut => {
+            statutsSelectionnes.add(statut);
         });
     }
 
     // Mise à jour des cases individuelles
-    div.querySelectorAll("#casesAnnees input").forEach(checkbox => {
-        checkbox.checked = caseToutesAnnees.checked;
+    div.querySelectorAll("#casesStatuts input").forEach(checkbox => {
+        checkbox.checked = caseTousStatuts.checked;
     });
 
     // Recalcul et redessin
@@ -1081,9 +1080,7 @@ console.log(
 
 }
 
-testerTablesGrist();
 
-console.log("Connexion Grist initialisée");
 
 
 
@@ -1139,6 +1136,15 @@ map.getPane("habitatChartsPane").style.zIndex = 750;
 
 map.getPane("tooltipPane").style.zIndex = 800;
 map.getPane("popupPane").style.zIndex = 900;
+
+/* =========================================
+   LANCEMENT DE LA RECUPERATION GRIST
+========================================= */
+
+testerTablesGrist();
+
+console.log("Connexion Grist initialisée");
+
 
 /* =========================================
    COUCHE COMMUNES
