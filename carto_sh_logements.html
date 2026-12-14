@@ -302,6 +302,79 @@ console.log("BAILLEURS DISPONIBLES :", listeBailleurs);
 
 
 
+// =========================================
+// PREPARATION DU FILTRE DES BAILLEURS
+// =========================================
+
+// Uniformisation des noms pour éviter les différences
+// de majuscules ou d'accents
+function normaliserBailleur(valeur) {
+    return String(valeur ?? "")
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+}
+
+// Au démarrage, tous les bailleurs sont sélectionnés
+let bailleursSelectionnes = new Set(
+    listeBailleurs.map(normaliserBailleur)
+);
+
+// Recalcul des logements selon les bailleurs sélectionnés
+function construireCommunesFiltrees() {
+
+    const resultat = {};
+
+    operationsHabitat.forEach(operation => {
+
+        const cleBailleur = normaliserBailleur(operation.Bailleur);
+
+        if (!bailleursSelectionnes.has(cleBailleur)) return;
+
+        if (!operation.INSEE) return;
+
+        const insee = operation.INSEE;
+
+        if (!resultat[insee]) {
+            resultat[insee] = {
+                INSEE: insee,
+                Commune: operation.Commune,
+                CN: 0,
+                RENO: 0,
+                Total: 0,
+                operations: []
+            };
+        }
+
+        const commune = resultat[insee];
+
+        // On conserve le détail de chaque opération
+        commune.operations.push(operation);
+
+        // On additionne les logements
+        if (operation.Categorie === "CN") {
+            commune.CN += operation.Logements;
+        }
+
+        if (operation.Categorie === "RENO") {
+            commune.RENO += operation.Logements;
+        }
+
+        commune.Total = commune.CN + commune.RENO;
+
+    });
+
+    return resultat;
+}
+
+// Données utilisées pour l'affichage de la carte
+let communesFiltrees = construireCommunesFiltrees();
+
+console.log("COMMUNES FILTREES :", Object.keys(communesFiltrees).length);
+
+
+
 /* =========================================
  RACCORDEMENT AVEC LE GEOJSON
 ========================================= */
@@ -482,16 +555,22 @@ function construirePopupHabitat(donnees) {
 const coucheCamembertsHabitat = L.layerGroup().addTo(map);
 
 // Nombre total maximum de logements dans une commune
-const totalMaximum = Math.max(
- ...listeCommunes.map(commune => commune.Total),
- 1
-);
+function calculerTotalMaximum() {
+    return Math.max(
+        ...Object.values(communesFiltrees).map(commune => commune.Total),
+        1
+    );
+}
 
 // Fonction qui dessine ou redessine les camemberts
 function afficherCamembertsHabitat() {
 
  // On efface les anciens camemberts
  coucheCamembertsHabitat.clearLayers();
+
+const totalMaximum = calculerTotalMaximum();
+
+
 
  // Facteur d'agrandissement selon le zoom
  const zoom = map.getZoom();
@@ -508,7 +587,7 @@ const facteurZoom = Math.min(
             feature.properties.INSEE_COMM ?? ""
         ).trim();
 
-        const donnees = communesHabitat[insee];
+        const donnees = communesFiltrees[insee];
 
         if (!donnees || donnees.Total <= 0) {
             return;
