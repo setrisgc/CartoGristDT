@@ -151,6 +151,163 @@ const bilanCategories = {
 console.log("BILAN DES CATEGORIES :", bilanCategories);
 
 
+// =========================================
+// CALCUL DES LOGEMENTS PAR COMMUNE
+// =========================================
+
+// Toutes les opérations CN et RENO conservées
+const operationsHabitat = [];
+
+// Regroupement des données par code INSEE
+const communesHabitat = {};
+
+// Conversion sécurisée des nombres
+function convertirNombre(valeur) {
+
+    if (
+        valeur === null ||
+        valeur === undefined ||
+        valeur === ""
+    ) {
+        return 0;
+    }
+
+    const nombre = Number(
+        String(valeur).replace(",", ".")
+    );
+
+    return Number.isFinite(nombre) ? nombre : 0;
+}
+
+// Parcours des deux tables Grist
+[
+    { nom: "CAC", table: operationsCAC },
+    { nom: "CD50", table: operationsCD50 }
+
+].forEach(source => {
+
+    const table = source.table;
+
+    for (let i = 0; i < table.id.length; i++) {
+
+        // Identification CN ou RENO
+        const categorie = determinerCategorie(
+            table.Correspondance_categorie[i]
+        );
+
+        // Les catégories Aucun sont ignorées
+        if (!categorie) continue;
+
+        // Informations de l'opération
+        const insee = String(
+            table.INSEE[i] ?? ""
+        ).trim();
+
+        const commune = table.Commune[i] || "Commune inconnue";
+
+        // Nombre de logements selon la catégorie
+        const logements = categorie === "CN"
+            ? convertirNombre(table.Total_Plai_plus_pls[i])
+            : convertirNombre(table.Reno[i]);
+
+        // Conservation du détail de l'opération
+        const operation = {
+            source: source.nom,
+            id: table.id[i],
+            INSEE: insee,
+            Commune: commune,
+            EPCI: table.EPCI[i],
+            Intitule: table.Intitule_de_l_operation[i],
+            Bailleur: table.Maitrise_d_ouvrage[i],
+            Categorie: categorie,
+            Logements: logements,
+            Statut: table.Operation_livree_Operation_en_cours[i],
+            Annee: table.Annee[i]
+        };
+
+        operationsHabitat.push(operation);
+
+        // Sans code INSEE, impossible de rattacher
+        // l'opération à une commune
+        if (!insee) continue;
+
+        // Création de la commune si nécessaire
+        if (!communesHabitat[insee]) {
+
+            communesHabitat[insee] = {
+                INSEE: insee,
+                Commune: commune,
+                CN: 0,
+                RENO: 0,
+                Total: 0,
+                operations: []
+            };
+
+        }
+
+        const donnees = communesHabitat[insee];
+
+        // Conservation de chaque opération,
+        // même si elle compte zéro logement
+        donnees.operations.push(operation);
+
+        // Addition des logements
+        if (categorie === "CN") {
+            donnees.CN += logements;
+        }
+
+        if (categorie === "RENO") {
+            donnees.RENO += logements;
+        }
+
+        donnees.Total = donnees.CN + donnees.RENO;
+
+    }
+
+});
+
+// =========================================
+// BILAN DU REGROUPEMENT COMMUNAL
+// =========================================
+
+const listeCommunes = Object.values(communesHabitat);
+
+console.log(
+    "OPERATIONS CN / RENO CONSERVEES :",
+    operationsHabitat.length
+);
+
+console.log(
+    "NOMBRE DE COMMUNES :",
+    listeCommunes.length
+);
+
+console.log(
+    "TOTAL LOGEMENTS CN :",
+    listeCommunes.reduce((s, c) => s + c.CN, 0)
+);
+
+console.log(
+    "TOTAL LOGEMENTS RENO :",
+    listeCommunes.reduce((s, c) => s + c.RENO, 0)
+);
+
+console.log(
+    "TOTAL LOGEMENTS :",
+    listeCommunes.reduce((s, c) => s + c.Total, 0)
+);
+
+console.table(
+    listeCommunes.map(c => ({
+        INSEE: c.INSEE,
+        Commune: c.Commune,
+        CN: c.CN,
+        RENO: c.RENO,
+        Total: c.Total,
+        Nombre_operations: c.operations.length
+    }))
+);
+
 
         console.log(
             "COLONNES CAC :",
