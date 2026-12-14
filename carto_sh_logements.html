@@ -51,7 +51,11 @@ html, body {
 
 <div id="map"></div>
 
+<!-- Bibliothèque Leaflet -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- API Grist -->
+<script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
 
 <script>
 
@@ -60,7 +64,7 @@ html, body {
 ========================================= */
 
 grist.ready({
-    requiredAccess: "full"
+    requiredAccess: "read table"
 });
 
 console.log("Connexion Grist initialisée");
