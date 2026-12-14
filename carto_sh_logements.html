@@ -271,13 +271,12 @@ function convertirNombre(valeur) {
 
 const listeCommunes = Object.values(communesHabitat);
 
-
 /* =========================================
-   RACCORDEMENT AVEC LE GEOJSON
+ RACCORDEMENT AVEC LE GEOJSON
 ========================================= */
 
 const urlCommunes =
-    "https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes.geojson";
+ "https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes.geojson";
 
 const reponseGeoJSON = await fetch(urlCommunes);
 
@@ -307,6 +306,44 @@ console.log(
     "COMMUNES GRIST RETROUVEES DANS LE GEOJSON :",
     communesCorrespondantes.length
 );
+
+
+/* =========================================
+   RECUPERATION DES POINTS DES COMMUNES
+========================================= */
+
+const urlPointsCommunes =
+    "https://raw.githubusercontent.com/setrisgc/CartoGristDT/main/communes_points.geojson";
+
+const reponsePoints = await fetch(urlPointsCommunes);
+
+if (!reponsePoints.ok) {
+    throw new Error("Impossible de récupérer les points des communes");
+}
+
+const geoJSONPoints = await reponsePoints.json();
+
+console.log(
+    "POINTS DES COMMUNES CHARGES :",
+    geoJSONPoints.features.length
+);
+
+// On conserve uniquement les points des communes ayant des données Habitat
+const pointsCommunesHabitat = geoJSONPoints.features.filter(feature => {
+
+    const insee = String(
+        feature.properties.INSEE_COMM ?? ""
+    ).trim();
+
+    return Boolean(communesHabitat[insee]);
+
+});
+
+console.log(
+    "POINTS CORRESPONDANT AUX DONNEES HABITAT :",
+    pointsCommunesHabitat.length
+);
+
 
 
 console.log(
