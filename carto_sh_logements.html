@@ -60,12 +60,45 @@ html, body {
 <script>
 
 /* =========================================
-   CONNEXION A GRIST
+ CONNEXION A GRIST
 ========================================= */
 
 grist.ready({
-    requiredAccess: "read table"
+ requiredAccess: "read table"
 });
+
+/* =========================================
+   TEST RECUPERATION DES DEUX TABLES
+========================================= */
+
+async function testerTablesGrist() {
+
+    try {
+
+        const operationsCAC =
+            await grist.docApi.fetchTable("operations_CAC");
+
+        const operationsCD50 =
+            await grist.docApi.fetchTable("operations_CD50");
+
+        console.log("LIGNES OPERATIONS CAC :", operationsCAC.id.length);
+
+        console.log("LIGNES OPERATIONS CD50 :", operationsCD50.id.length);
+
+        console.log("PREMIERE OPERATION CAC :", operationsCAC);
+
+        console.log("PREMIERE OPERATION CD50 :", operationsCD50);
+
+    } catch (error) {
+
+        console.error("ERREUR RECUPERATION GRIST :", error);
+
+    }
+
+}
+
+testerTablesGrist();
+
 
 console.log("Connexion Grist initialisée");
 
