@@ -78,6 +78,10 @@ let communesFiltrees = {};
 let coucheCommunes = null;
 
 
+//pour que mon panneau légende ne soit pas en dessus de la fenêtre d’informations des communes
+let panneauBailleurs = null;
+
+
 // Actualisation, lors des cliques de choix de légende, des couleurs des communes ayant un camembert
 function actualiserStyleCommunes() {
 
@@ -954,6 +958,8 @@ controleBailleurs.onAdd = function(map) {
 
  const div = L.DomUtil.create("div", "controle-bailleurs");
 
+panneauBailleurs = div;
+
  div.style.cssText = `
  background: white;
  padding: 10px;
@@ -1247,11 +1253,27 @@ actualiserStyleCommunes();
 
 
 
-
-    return div;
+return div;
 };
 
 controleBailleurs.addTo(map);
+
+
+// pour que ma fenêtre informations communes ne soit pas cachée par la fenêtre légende
+
+// Masquer la légende à l'ouverture d'une fiche
+map.on("popupopen", function() {
+    if (panneauBailleurs) {
+        panneauBailleurs.style.visibility = "hidden";
+    }
+});
+
+// Réafficher la légende à la fermeture de la fiche
+map.on("popupclose", function() {
+    if (panneauBailleurs) {
+        panneauBailleurs.style.visibility = "visible";
+    }
+});
 
 
 
@@ -1417,7 +1439,7 @@ map.createPane("habitatChartsPane");
 map.getPane("habitatChartsPane").style.zIndex = 750;
 
 map.getPane("tooltipPane").style.zIndex = 800;
-map.getPane("popupPane").style.zIndex = 1100;
+map.getPane("popupPane").style.zIndex = 900;
 
 /* =========================================
    LANCEMENT DE LA RECUPERATION GRIST
