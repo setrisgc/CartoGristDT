@@ -73,6 +73,36 @@ grist.ready({
  requiredAccess: "read table"
 });
 
+// Variables partagées entre Grist et la carte
+let communesFiltrees = {};
+let coucheCommunes = null;
+
+
+// Actualisation des couleurs des communes
+function actualiserStyleCommunes() {
+
+    if (!coucheCommunes) return;
+
+    coucheCommunes.setStyle(feature => {
+
+        const insee = String(
+            feature.properties.INSEE_COMM ?? ""
+        ).trim();
+
+        const commune = communesFiltrees[insee];
+
+        const aUnCamembert = commune && commune.Total > 0;
+
+        return {
+            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
+            fillOpacity: aUnCamembert ? 0.65 : 0,
+            color: "#959595",
+            weight: 0.5
+        };
+
+    });
+}
+
 /* =========================================
  TEST RECUPERATION DES DEUX TABLES
 ========================================= */
@@ -432,7 +462,9 @@ if (!operation.INSEE) return;
 }
 
 // Données utilisées pour l'affichage de la carte
-let communesFiltrees = construireCommunesFiltrees();
+communesFiltrees = construireCommunesFiltrees();
+
+actualiserStyleCommunes();
 
 console.log("COMMUNES FILTREES :", Object.keys(communesFiltrees).length);
 
@@ -904,22 +936,7 @@ caseTous.addEventListener("change", () => {
  // Recalcul des communes
  communesFiltrees = construireCommunesFiltrees();
 
-if (coucheCommunes) {
- coucheCommunes.setStyle(feature => {
-
- const insee = String(feature.properties.INSEE_COMM ?? "").trim();
-        const commune = communesFiltrees[insee];
-        const aUnCamembert = commune && commune.Total > 0;
-
-        return {
-            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
-            fillOpacity: aUnCamembert ? 0.65 : 0,
-            color: "#959595",
-            weight: 0.5
-        };
-
-    });
-}
+actualiserStyleCommunes();
 
     // Redessin des camemberts
     afficherCamembertsHabitat();
@@ -969,22 +986,7 @@ checkbox.addEventListener("change", () => {
     // Recalcul des données communales
     communesFiltrees = construireCommunesFiltrees();
 
-if (coucheCommunes) {
-    coucheCommunes.setStyle(feature => {
-
-        const insee = String(feature.properties.INSEE_COMM ?? "").trim();
-        const commune = communesFiltrees[insee];
-        const aUnCamembert = commune && commune.Total > 0;
-
-        return {
-            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
-            fillOpacity: aUnCamembert ? 0.65 : 0,
-            color: "#959595",
-            weight: 0.5
-        };
-
-    });
-}
+actualiserStyleCommunes();
 
     // Redessin des camemberts
     afficherCamembertsHabitat();
@@ -1037,22 +1039,7 @@ listeStatuts.forEach(statut => {
 
         // Recalcul et redessin
         communesFiltrees = construireCommunesFiltrees();
-if (coucheCommunes) {
-    coucheCommunes.setStyle(feature => {
-
-        const insee = String(feature.properties.INSEE_COMM ?? "").trim();
-        const commune = communesFiltrees[insee];
-        const aUnCamembert = commune && commune.Total > 0;
-
-        return {
-            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
-            fillOpacity: aUnCamembert ? 0.65 : 0,
-            color: "#959595",
-            weight: 0.5
-        };
-
-    });
-}
+actualiserStyleCommunes();
 afficherCamembertsHabitat();
 
  });
@@ -1078,22 +1065,7 @@ caseTousStatuts.addEventListener("change", () => {
     // Recalcul et redessin
     communesFiltrees = construireCommunesFiltrees();
 
-if (coucheCommunes) {
-    coucheCommunes.setStyle(feature => {
-
-        const insee = String(feature.properties.INSEE_COMM ?? "").trim();
-        const commune = communesFiltrees[insee];
-        const aUnCamembert = commune && commune.Total > 0;
-
-        return {
-            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
-            fillOpacity: aUnCamembert ? 0.65 : 0,
-            color: "#959595",
-            weight: 0.5
-        };
-
-    });
-}
+actualiserStyleCommunes();
 
 
 
@@ -1284,39 +1256,41 @@ testerTablesGrist();
 
 console.log("Connexion Grist initialisée");
 
-
 /* =========================================
-   COUCHE COMMUNES
+ COUCHE COMMUNES
 ========================================= */
 
-let coucheCommunes = null;
 
 fetch(urlCommunes)
 .then(response => response.json())
 .then(data => {
 
-    coucheCommunes = L.geoJSON(data, {
+ coucheCommunes = L.geoJSON(data, {
 
-        pane: "communesPane",
+ pane: "communesPane",
 
 style: function(feature) {
 
-    const insee = String(feature.properties.INSEE_COMM ?? "").trim();
+ const insee = String(feature.properties.INSEE_COMM ?? "").trim();
 
-    const commune = communesFiltrees[insee];
+ const commune = communesFiltrees[insee];
 
-    const aUnCamembert = commune && commune.Total > 0;
+ const aUnCamembert = commune && commune.Total > 0;
 
-    return {
-        fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
-        fillOpacity: aUnCamembert ? 0.65 : 0,
-        color: "#959595",
-        weight: 0.5
-    };
+ return {
+ fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
+ fillOpacity: aUnCamembert ? 0.65 : 0,
+ color: "#959595",
+ weight: 0.5
+ };
 
 }
 
     }).addTo(map);
+
+actualiserStyleCommunes();
+
+
 
 });
 
