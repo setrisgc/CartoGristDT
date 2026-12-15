@@ -26,13 +26,13 @@ html, body {
  background: #ffffff !important;
 }
 
-/* POLICE DES INFOBULLES */
+/* =============POLICE DES INFOBULLES=============== */
 .infobulle-habitat {
     font-size: 10px;
     font-weight: normal;
 }
 
-/* ÉTIQUETTES DES COMMUNES */
+/* ================ÉTIQUETTES DES COMMUNES=============== */
 
 .labelCommune {
  background: transparent;
@@ -78,7 +78,7 @@ let communesFiltrees = {};
 let coucheCommunes = null;
 
 
-// Actualisation des couleurs des communes
+// Actualisation, lors des cliques de choix de légende, des couleurs des communes ayant un camembert
 function actualiserStyleCommunes() {
 
     if (!coucheCommunes) return;
@@ -774,7 +774,20 @@ window.imprimerPopupHabitat = function(bouton, event) {
     page-break-inside: avoid;
 }
 
+/* Conserver les couleurs à l'impression */
 
+* {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+h3 {
+    background-color: #fff2b2 !important;
+}
+
+th {
+    background-color: #eeeeee !important;
+}
 
 </style>
 
