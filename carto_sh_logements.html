@@ -897,12 +897,29 @@ caseTous.addEventListener("change", () => {
  }
 
  // Mise à jour de toutes les cases individuelles
-    div.querySelectorAll("#casesBailleurs input").forEach(checkbox => {
-        checkbox.checked = caseTous.checked;
-    });
+ div.querySelectorAll("#casesBailleurs input").forEach(checkbox => {
+ checkbox.checked = caseTous.checked;
+ });
 
-    // Recalcul des communes
-    communesFiltrees = construireCommunesFiltrees();
+ // Recalcul des communes
+ communesFiltrees = construireCommunesFiltrees();
+
+if (coucheCommunes) {
+ coucheCommunes.setStyle(feature => {
+
+ const insee = String(feature.properties.INSEE_COMM ?? "").trim();
+        const commune = communesFiltrees[insee];
+        const aUnCamembert = commune && commune.Total > 0;
+
+        return {
+            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
+            fillOpacity: aUnCamembert ? 0.65 : 0,
+            color: "#959595",
+            weight: 0.5
+        };
+
+    });
+}
 
     // Redessin des camemberts
     afficherCamembertsHabitat();
@@ -952,6 +969,23 @@ checkbox.addEventListener("change", () => {
     // Recalcul des données communales
     communesFiltrees = construireCommunesFiltrees();
 
+if (coucheCommunes) {
+    coucheCommunes.setStyle(feature => {
+
+        const insee = String(feature.properties.INSEE_COMM ?? "").trim();
+        const commune = communesFiltrees[insee];
+        const aUnCamembert = commune && commune.Total > 0;
+
+        return {
+            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
+            fillOpacity: aUnCamembert ? 0.65 : 0,
+            color: "#959595",
+            weight: 0.5
+        };
+
+    });
+}
+
     // Redessin des camemberts
     afficherCamembertsHabitat();
 
@@ -960,7 +994,7 @@ checkbox.addEventListener("change", () => {
 });
 
 /* =========================================
-   CREATION DES CASES DES STATUTS
+ CREATION DES CASES DES STATUTS
 ========================================= */
 
 const conteneurStatuts = div.querySelector("#casesStatuts");
@@ -969,31 +1003,31 @@ const caseTousStatuts = div.querySelector("#tousStatuts");
 // Création d'une case pour chaque statut
 listeStatuts.forEach(statut => {
 
-    const label = document.createElement("label");
+ const label = document.createElement("label");
 
-    label.style.cssText = `
-        display:block;
-        padding:3px 0;
-        cursor:pointer;
-    `;
+ label.style.cssText = `
+ display:block;
+ padding:3px 0;
+ cursor:pointer;
+ `;
 
-    const checkbox = document.createElement("input");
+ const checkbox = document.createElement("input");
 
-    checkbox.type = "checkbox";
-    checkbox.checked = true;
-    checkbox.dataset.statut = statut;
+ checkbox.type = "checkbox";
+ checkbox.checked = true;
+ checkbox.dataset.statut = statut;
 
-    label.appendChild(checkbox);
-    label.appendChild(document.createTextNode(" " + statut));
+ label.appendChild(checkbox);
+ label.appendChild(document.createTextNode(" " + statut));
 
-    conteneurStatuts.appendChild(label);
+ conteneurStatuts.appendChild(label);
 
-    // Action lorsqu'un statut est coché ou décoché
-    checkbox.addEventListener("change", () => {
+ // Action lorsqu'un statut est coché ou décoché
+ checkbox.addEventListener("change", () => {
 
-        if (checkbox.checked) {
-            statutsSelectionnes.add(statut);
-        } else {
+ if (checkbox.checked) {
+ statutsSelectionnes.add(statut);
+ } else {
             statutsSelectionnes.delete(statut);
         }
 
@@ -1003,21 +1037,37 @@ listeStatuts.forEach(statut => {
 
         // Recalcul et redessin
         communesFiltrees = construireCommunesFiltrees();
-        afficherCamembertsHabitat();
+if (coucheCommunes) {
+    coucheCommunes.setStyle(feature => {
+
+        const insee = String(feature.properties.INSEE_COMM ?? "").trim();
+        const commune = communesFiltrees[insee];
+        const aUnCamembert = commune && commune.Total > 0;
+
+        return {
+            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
+            fillOpacity: aUnCamembert ? 0.65 : 0,
+            color: "#959595",
+            weight: 0.5
+        };
 
     });
+}
+afficherCamembertsHabitat();
+
+ });
 
 });
 
 // Action de la case "Toutes les périodes"
 caseTousStatuts.addEventListener("change", () => {
 
-    statutsSelectionnes.clear();
+ statutsSelectionnes.clear();
 
-    if (caseTousStatuts.checked) {
-        listeStatuts.forEach(statut => {
-            statutsSelectionnes.add(statut);
-        });
+ if (caseTousStatuts.checked) {
+ listeStatuts.forEach(statut => {
+ statutsSelectionnes.add(statut);
+ });
     }
 
     // Mise à jour des cases individuelles
@@ -1027,6 +1077,26 @@ caseTousStatuts.addEventListener("change", () => {
 
     // Recalcul et redessin
     communesFiltrees = construireCommunesFiltrees();
+
+if (coucheCommunes) {
+    coucheCommunes.setStyle(feature => {
+
+        const insee = String(feature.properties.INSEE_COMM ?? "").trim();
+        const commune = communesFiltrees[insee];
+        const aUnCamembert = commune && commune.Total > 0;
+
+        return {
+            fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
+            fillOpacity: aUnCamembert ? 0.65 : 0,
+            color: "#959595",
+            weight: 0.5
+        };
+
+    });
+}
+
+
+
     afficherCamembertsHabitat();
 
 });
@@ -1229,12 +1299,22 @@ fetch(urlCommunes)
 
         pane: "communesPane",
 
-        style: {
-            fillColor: "#ffffff",
-            fillOpacity: 0,
-            color: "#959595",
-            weight: 0.5
-        }
+style: function(feature) {
+
+    const insee = String(feature.properties.INSEE_COMM ?? "").trim();
+
+    const commune = communesFiltrees[insee];
+
+    const aUnCamembert = commune && commune.Total > 0;
+
+    return {
+        fillColor: aUnCamembert ? "#fff9df" : "#ffffff",
+        fillOpacity: aUnCamembert ? 0.65 : 0,
+        color: "#959595",
+        weight: 0.5
+    };
+
+}
 
     }).addTo(map);
 
