@@ -660,17 +660,17 @@ function construirePopupHabitat(donnees) {
 //** impression d’une fiche A4**//
 window.imprimerPopupHabitat = function(bouton, event) {
 
-    L.DomEvent.stopPropagation(event);
-    L.DomEvent.preventDefault(event);
+ L.DomEvent.stopPropagation(event);
+ L.DomEvent.preventDefault(event);
 
-    // Récupération du contenu de la fiche
-    const fiche = bouton.closest(".popup-habitat-imprimable");
+ // Récupération du contenu de la fiche
+ const fiche = bouton.closest(".popup-habitat-imprimable");
 
-    if (!fiche) return;
+ if (!fiche) return;
 
-    const contenu = fiche.cloneNode(true);
+ const contenu = fiche.cloneNode(true);
 
-    // Suppression du bouton
+ // Suppression du bouton
     const boutonImprimer = contenu.querySelector("button");
     if (boutonImprimer) boutonImprimer.remove();
 
@@ -750,6 +750,32 @@ window.imprimerPopupHabitat = function(bouton, event) {
     tr {
         break-inside: avoid;
     }
+
+/* Impression : supprimer les limites de défilement */
+
+.popup-habitat-imprimable {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+.popup-habitat-imprimable div {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.popup-habitat-imprimable table {
+    width: 100% !important;
+    page-break-inside: auto;
+}
+
+.popup-habitat-imprimable tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+
+
 </style>
 
         </head>
