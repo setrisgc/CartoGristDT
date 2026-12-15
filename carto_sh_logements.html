@@ -691,48 +691,67 @@ window.imprimerPopupHabitat = function(bouton, event) {
             <meta charset="UTF-8">
             <title>Fiche habitat</title>
 
-            <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    padding: 20px;
-                    color: #222;
-                }
+            
+<style>
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
 
-                h3 {
-                    background: #fff2b2;
-                    padding: 12px;
-                    text-align: center;
-                }
+    body {
+        font-family: Arial, sans-serif;
+        padding: 0;
+        margin: 0;
+        color: #222;
+        width: 100%;
+    }
 
-                table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    font-size: 11px;
-                }
+    .popup-habitat-imprimable {
+        width: 100%;
+        max-width: none !important;
+    }
 
-                th, td {
-                    border: 1px solid #cccccc;
-                    padding: 7px;
-                    text-align: left;
-                }
+    h3 {
+        background: #fff2b2;
+        padding: 14px;
+        text-align: center;
+        border-radius: 5px;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
 
-                th {
-                    background: #eeeeee;
-                }
+    p {
+        font-size: 14px;
+    }
 
-                thead {
-                    display: table-header-group;
-                }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        table-layout: auto;
+    }
 
-                tr {
-                    break-inside: avoid;
-                }
+    th, td {
+        border: 1px solid #cccccc;
+        padding: 10px 8px;
+        text-align: left;
+        vertical-align: top;
+    }
 
-                @page {
-                    size: A4 landscape;
-                    margin: 12mm;
-                }
-            </style>
+    th {
+        background: #eeeeee;
+        font-size: 13px;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+</style>
+
         </head>
 
         <body>
