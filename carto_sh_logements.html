@@ -761,97 +761,125 @@ controleBailleurs.onAdd = function(map) {
  font-size: 10px;
  `;
 
- div.innerHTML = `
- <div style="
- font-weight:bold;
- cursor:pointer;
- font-size:11px;
- margin-bottom:0;
- ">
- ▶ Légende et navigation
- </div>
 
-<div style="
-    margin: 8px 0;
-    padding: 8px;
-    border-top: 1px solid #ddd;
-    border-bottom: 1px solid #ddd;
-    font-size: 10px;
-">
-    <div style="font-weight: bold; margin-bottom: 6px;">
-        Répartition des logements
+div.innerHTML = `
+    <!-- TITRE PRINCIPAL -->
+    <div class="entete-principal" style="
+        font-weight:bold;
+        cursor:pointer;
+        font-size:11px;
+        margin-bottom:0;
+    ">
+        ▶ Légende et navigation
     </div>
 
-    <div style="display: flex; align-items: center; margin-bottom: 4px;">
-        <span style="
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            background: #36a657;
-            margin-right: 7px;
-        "></span>
-        Construction neuve
-    </div>
+    <!-- CONTENU DU PANNEAU -->
+    <div class="liste-bailleurs" style="display:none;">
 
-    <div style="display: flex; align-items: center;">
-        <span style="
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            background: #ff9a3b;
-            margin-right: 7px;
-        "></span>
-        Rénovation
-    </div>
-</div>
-
- <div class="liste-bailleurs" style="display:none;">
-
- <label style="
- display:block;
- font-weight:bold;
- padding:5px 0;
- border-bottom:1px solid #ddd;
-                margin-bottom:5px;
-            ">
-                <input type="checkbox" id="tousBailleurs" checked>
-                Tous les bailleurs
-            </label>
-
-            <div id="casesBailleurs"></div>
-
-<!-- FILTRE DES PERIODES -->
-
-
-<label style="
-    display:block;
-    font-weight:bold;
-    padding:5px 0;
-    border-bottom:1px solid #ddd;
-    margin-bottom:5px;
-">
-    <input type="checkbox" id="tousStatuts" checked>
-    Toutes les périodes
-</label>
-
-<div id="casesStatuts"></div>
-
+        <!-- REPARTITION DES LOGEMENTS -->
+        <div class="titre-rubrique" data-cible="contenuRepartition" style="
+            font-weight:bold;
+            cursor:pointer;
+            padding:7px 0;
+            border-bottom:1px solid #ddd;
+        ">
+            ▶ Répartition des logements
         </div>
-    `;
+
+        <div id="contenuRepartition" style="display:none; padding:8px; font-size:10px;">
+
+            <div style="display:flex; align-items:center; margin-bottom:4px;">
+                <span style="
+                    display:inline-block;
+                    width:12px;
+                    height:12px;
+                    background:#36a657;
+                    margin-right:7px;
+                "></span>
+                Construction neuve
+            </div>
+
+            <div style="display:flex; align-items:center;">
+                <span style="
+                    display:inline-block;
+                    width:12px;
+                    height:12px;
+                    background:#ff9a3b;
+                    margin-right:7px;
+                "></span>
+                Rénovation
+            </div>
+        </div>
+
+        <!-- TOUS LES BAILLEURS -->
+        <div style="display:flex; align-items:center; padding:7px 0; border-bottom:1px solid #ddd;">
+
+            <span class="fleche-rubrique" data-cible="contenuBailleurs"
+                style="cursor:pointer; margin-right:5px;">▶</span>
+
+            <label style="font-weight:bold; cursor:pointer;">
+                <input type="checkbox" id="tousBailleurs" checked>
+                Maîtrise d’ouvrage
+            </label>
+        </div>
+
+        <div id="contenuBailleurs" style="display:none; padding:5px 0;">
+            <div id="casesBailleurs"></div>
+        </div>
+
+        <!-- TOUTES LES PERIODES -->
+        <div style="display:flex; align-items:center; padding:7px 0; border-bottom:1px solid #ddd;">
+
+            <span class="fleche-rubrique" data-cible="contenuStatuts"
+                style="cursor:pointer; margin-right:5px;">▶</span>
+
+            <label style="font-weight:bold; cursor:pointer;">
+                <input type="checkbox" id="tousStatuts" checked>
+                Etat de l’opération
+            </label>
+        </div>
+
+        <div id="contenuStatuts" style="display:none; padding:5px 0;">
+            <div id="casesStatuts"></div>
+        </div>
+
+    </div>
+`;
+
 
     L.DomEvent.disableClickPropagation(div);
     L.DomEvent.disableScrollPropagation(div);
 
-    const entete = div.querySelector("div");
-    const liste = div.querySelector(".liste-bailleurs");
+ const entete = div.querySelector(".entete-principal");
+const liste = div.querySelector(".liste-bailleurs");
 
-    entete.addEventListener("click", () => {
-        const ouvert = liste.style.display !== "none";
-        liste.style.display = ouvert ? "none" : "block";
-        entete.textContent = ouvert
-            ? "▶ Légende et filtre"
-            : "▼ Légende et filtre";
+entete.addEventListener("click", () => {
+    const ouvert = liste.style.display !== "none";
+
+    liste.style.display = ouvert ? "none" : "block";
+
+    entete.textContent = ouvert
+        ? "▶ Légende et navigation"
+        : "▼ Légende et navigation";
+});
+
+// Déplier / replier les rubriques
+div.querySelectorAll(".titre-rubrique, .fleche-rubrique").forEach(fleche => {
+
+    fleche.addEventListener("click", () => {
+
+        const identifiant = fleche.dataset.cible;
+        const contenu = div.querySelector("#" + identifiant);
+
+        const ouvert = contenu.style.display !== "none";
+
+        contenu.style.display = ouvert ? "none" : "block";
+
+        fleche.textContent = ouvert ? "▶" : "▼";
+
     });
+
+});
 
     const conteneurCases = div.querySelector("#casesBailleurs");
 
