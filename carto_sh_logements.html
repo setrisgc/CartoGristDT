@@ -629,8 +629,7 @@ function afficherCamembertsHabitat() {
 const totalMaximum = calculerTotalMaximum();
 
 
-
- // Facteur d'agrandissement selon le zoom
+// Facteur d'agrandissement selon le zoom
  const zoom = map.getZoom();
 
 const facteurZoom = Math.min(
@@ -662,11 +661,12 @@ const facteurZoom = Math.min(
 
         const angleCN = proportionCN * 360;
 
-        // Taille du camembert selon le nombre de logements
+// Taille du camembert selon le nombre de logements
 const taille = Math.round(
-    (14 + 32 * Math.sqrt(donnees.Total / totalMaximum))
+    (7 + 39 * Math.sqrt(donnees.Total / totalMaximum))
     * facteurZoom
 );
+
 
         // Création du camembert
         const icone = L.divIcon({
