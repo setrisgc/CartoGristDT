@@ -706,29 +706,35 @@ const taille = Math.round(
 );
 
 
-        // Création du camembert et couleur des portions
-        const icone = L.divIcon({
+    // Création du camembert et couleur des portions
 
-            className: "",
+const fondCamembert = donnees.RENO === 0
+    ? "#36a657"
+    : `conic-gradient(
+        #36a657 0deg ${angleCN}deg,
+        #ff9a3b ${angleCN}deg 360deg
+    )`;
 
-            html: `
-                <div style="
-                    width: ${taille}px;
-                    height: ${taille}px;
-                    border-radius: 50%;
-                    background: conic-gradient(
-                        #36a657 0deg ${angleCN}deg,
-                        #ff9a3b ${angleCN}deg 360deg
-                    );
-                    border: 1.5px solid white;
-                    box-shadow: 0 1px 4px rgba(0,0,0,0.5);
-                "></div>
-            `,
+const icone = L.divIcon({
 
-            iconSize: [taille, taille],
-            iconAnchor: [taille / 2, taille / 2]
+    className: "",
 
-        });
+    html: `
+        <div style="
+            width: ${taille}px;
+            height: ${taille}px;
+            border-radius: 50%;
+            background: ${fondCamembert};
+            border: 1.5px solid white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+        "></div>
+    `,
+
+    iconSize: [taille, taille],
+    iconAnchor: [taille / 2, taille / 2]
+
+});
+
 
         // Positionnement sur la carte
         const camembert = L.marker(
