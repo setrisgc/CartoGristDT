@@ -545,12 +545,12 @@ console.log(
 
 
 /* =========================================
-   CONSTRUCTION DE LA FENETRE DES OPERATIONS
+ CONSTRUCTION DE LA FENETRE DES OPERATIONS
 ========================================= */
 
 // Sécurisation des textes provenant de Grist
 function echapperHTML(valeur) {
-    return String(valeur ?? "—").replace(/[&<>"']/g, caractere => ({
+ return String(valeur ?? "—").replace(/[&<>"']/g, caractere => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -558,6 +558,7 @@ function echapperHTML(valeur) {
         "'": "&#039;"
     })[caractere]);
 }
+
 
 function construirePopupHabitat(donnees) {
 
@@ -574,7 +575,22 @@ function construirePopupHabitat(donnees) {
     `).join("");
 
     return `
-        <div style="min-width:300px; max-width:620px;">
+        <div class="popup-habitat-imprimable"
+             style="min-width:300px; max-width:620px;">
+
+            <button onclick="imprimerPopupHabitat(this)"
+                style="
+                    display:block;
+                    margin:0 0 10px auto;
+                    padding:6px 12px;
+                    background:#eeeeee;
+                    border:1px solid #999;
+                    border-radius:4px;
+                    cursor:pointer;
+                    font-size:11px;
+                ">
+                🖨 Imprimer la fiche
+            </button>
 
             <h3 style="
                 margin:0 0 12px 0;
@@ -594,7 +610,7 @@ function construirePopupHabitat(donnees) {
                 text-align:center;
             ">
                 <div>
-                    <strong style="color:#9842b7;">CN</strong><br>
+                    <strong style="color:#36a657;">CN</strong><br>
                     ${donnees.CN.toLocaleString("fr-FR")}
                 </div>
 
@@ -641,6 +657,93 @@ function construirePopupHabitat(donnees) {
     `;
 }
 
+/*-------- pour imprimer les données sur une feuille A4----------*/
+
+function imprimerPopupHabitat(bouton) {
+
+    // Récupération du contenu de la fiche
+    const fiche = bouton.closest(".popup-habitat-imprimable");
+
+    // Copie de la fiche pour préparer l'impression
+    const contenu = fiche.cloneNode(true);
+
+    // Suppression du bouton dans la version imprimée
+    const boutonImprimer = contenu.querySelector("button");
+    if (boutonImprimer) boutonImprimer.remove();
+
+    // Ouverture de la fenêtre d'impression
+    const fenetre = window.open("", "_blank", "width=1000,height=800");
+
+    if (!fenetre) {
+        alert("Veuillez autoriser les fenêtres pop-up pour imprimer.");
+        return;
+    }
+
+    fenetre.document.write(`
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+            <title>Fiche habitat - ${echapperHTML(fiche.querySelector("h3").textContent)}</title>
+
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px;
+                    color: #222;
+                }
+
+                h3 {
+                    background: #fff2b2;
+                    padding: 12px;
+                    text-align: center;
+                    border-radius: 5px;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 11px;
+                }
+
+                th, td {
+                    border: 1px solid #cccccc;
+                    padding: 7px;
+                    text-align: left;
+                }
+
+                th {
+                    background: #eeeeee;
+                }
+
+                thead {
+                    display: table-header-group;
+                }
+
+                tr {
+                    break-inside: avoid;
+                }
+
+                @page {
+                    size: A4 landscape;
+                    margin: 12mm;
+                }
+            </style>
+        </head>
+
+        <body>
+            ${contenu.outerHTML}
+        </body>
+        </html>
+    `);
+
+    fenetre.document.close();
+
+    fenetre.onload = function() {
+        fenetre.focus();
+        fenetre.print();
+    };
+}
 
 
 /* =========================================
@@ -1383,3 +1486,4 @@ pane: "communesPointsPane"
 
 </body>
 </html>
+
