@@ -578,7 +578,7 @@ function construirePopupHabitat(donnees) {
         <div class="popup-habitat-imprimable"
              style="min-width:300px; max-width:620px;">
 
-            <button onclick="imprimerPopupHabitat(this)"
+            <button onclick="imprimerPopupHabitat(this, event)"
                 style="
                     display:block;
                     margin:0 0 10px auto;
@@ -660,6 +660,9 @@ function construirePopupHabitat(donnees) {
 /*-------- pour imprimer les données sur une feuille A4----------*/
 
 function imprimerPopupHabitat(bouton) {
+
+    L.DomEvent.stopPropagation(event);
+    L.DomEvent.preventDefault(event);
 
     // Récupération du contenu de la fiche
     const fiche = bouton.closest(".popup-habitat-imprimable");
@@ -1486,4 +1489,3 @@ pane: "communesPointsPane"
 
 </body>
 </html>
-
