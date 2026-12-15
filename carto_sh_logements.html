@@ -657,9 +657,8 @@ function construirePopupHabitat(donnees) {
     `;
 }
 
-/*-------- pour imprimer les données sur une feuille A4----------*/
-
-function imprimerPopupHabitat(bouton) {
+//** impression d’une fiche A4**//
+window.imprimerPopupHabitat = function(bouton, event) {
 
     L.DomEvent.stopPropagation(event);
     L.DomEvent.preventDefault(event);
@@ -667,27 +666,30 @@ function imprimerPopupHabitat(bouton) {
     // Récupération du contenu de la fiche
     const fiche = bouton.closest(".popup-habitat-imprimable");
 
-    // Copie de la fiche pour préparer l'impression
+    if (!fiche) return;
+
     const contenu = fiche.cloneNode(true);
 
-    // Suppression du bouton dans la version imprimée
+    // Suppression du bouton
     const boutonImprimer = contenu.querySelector("button");
     if (boutonImprimer) boutonImprimer.remove();
 
     // Ouverture de la fenêtre d'impression
-    const fenetre = window.open("", "_blank", "width=1000,height=800");
+    const fenetre = window.open("", "_blank");
 
     if (!fenetre) {
         alert("Veuillez autoriser les fenêtres pop-up pour imprimer.");
         return;
     }
 
+    fenetre.document.open();
+
     fenetre.document.write(`
         <!DOCTYPE html>
         <html lang="fr">
         <head>
             <meta charset="UTF-8">
-            <title>Fiche habitat - ${echapperHTML(fiche.querySelector("h3").textContent)}</title>
+            <title>Fiche habitat</title>
 
             <style>
                 body {
@@ -700,7 +702,6 @@ function imprimerPopupHabitat(bouton) {
                     background: #fff2b2;
                     padding: 12px;
                     text-align: center;
-                    border-radius: 5px;
                 }
 
                 table {
@@ -742,12 +743,13 @@ function imprimerPopupHabitat(bouton) {
 
     fenetre.document.close();
 
-    fenetre.onload = function() {
+    // Impression lorsque la page est prête
+    fenetre.addEventListener("load", function() {
         fenetre.focus();
         fenetre.print();
-    };
-}
+    }, { once: true });
 
+};
 
 /* =========================================
  CAMEMBERTS DES LOGEMENTS HABITAT
