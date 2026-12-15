@@ -26,6 +26,12 @@ html, body {
  background: #ffffff !important;
 }
 
+/* POLICE DES INFOBULLES */
+.infobulle-habitat {
+    font-size: 10px;
+    font-weight: normal;
+}
+
 /* ÉTIQUETTES DES COMMUNES */
 
 .labelCommune {
@@ -663,7 +669,7 @@ const facteurZoom = Math.min(
 
 // Taille du camembert selon le nombre de logements
 const taille = Math.round(
-    (7 + 39 * Math.sqrt(donnees.Total / totalMaximum))
+    (14 + 32* Math.sqrt(donnees.Total / totalMaximum))
     * facteurZoom
 );
 
@@ -703,12 +709,13 @@ const taille = Math.round(
         );
 
         // Petite info au survol
-        camembert.bindTooltip(
-            `${donnees.Commune} : ${donnees.Total} logements`,
-            {
-                direction: "top"
-            }
-        );
+camembert.bindTooltip(
+    `${String(donnees.Commune).toLocaleUpperCase("fr-FR")} : ${donnees.Total} logements`,
+    {
+        direction: "top",
+        className: "infobulle-habitat"
+    }
+);
 
 
 // Fenêtre détaillée au clic
@@ -758,11 +765,45 @@ controleBailleurs.onAdd = function(map) {
  <div style="
  font-weight:bold;
  cursor:pointer;
- font-size:14px;
+ font-size:12px;
  margin-bottom:0;
  ">
- ▶ Légende et filtre
+ ▶ Légende et navigation
  </div>
+
+<div style="
+    margin: 8px 0;
+    padding: 8px;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    font-size: 10px;
+">
+    <div style="font-weight: bold; margin-bottom: 6px;">
+        Répartition des logements
+    </div>
+
+    <div style="display: flex; align-items: center; margin-bottom: 4px;">
+        <span style="
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #36a657;
+            margin-right: 7px;
+        "></span>
+        Construction neuve
+    </div>
+
+    <div style="display: flex; align-items: center;">
+        <span style="
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #ff9a3b;
+            margin-right: 7px;
+        "></span>
+        Rénovation
+    </div>
+</div>
 
  <div class="liste-bailleurs" style="display:none;">
 
